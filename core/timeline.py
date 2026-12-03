@@ -99,6 +99,8 @@ def _add_tummy_times(min_date, max_date, events, child=None):
                     "details": details,
                     "edit_link": edit_link,
                     "model_name": instance.model_name,
+                    "pk": instance.pk,
+                    "child_id": instance.child_id,
                     "type": "start",
                     "tags": instance.tags.all(),
                 }
@@ -112,6 +114,8 @@ def _add_tummy_times(min_date, max_date, events, child=None):
                 "details": details,
                 "edit_link": edit_link,
                 "model_name": instance.model_name,
+                "pk": instance.pk,
+                "child_id": instance.child_id,
                 "type": "end",
                 "tags": instance.tags.all(),
             }
@@ -141,6 +145,8 @@ def _add_sleeps(min_date, max_date, events, child=None):
                     "details": details,
                     "edit_link": edit_link,
                     "model_name": instance.model_name,
+                    "pk": instance.pk,
+                    "child_id": instance.child_id,
                     "type": "start",
                     "tags": instance.tags.all(),
                 }
@@ -153,6 +159,8 @@ def _add_sleeps(min_date, max_date, events, child=None):
                 "details": details,
                 "edit_link": edit_link,
                 "model_name": instance.model_name,
+                "pk": instance.pk,
+                "child_id": instance.child_id,
                 "type": "end",
                 "tags": instance.tags.all(),
             }
@@ -188,6 +196,8 @@ def _add_feedings(min_date, max_date, events, child=None):
             "details": details,
             "edit_link": edit_link,
             "model_name": instance.model_name,
+            "pk": instance.pk,
+            "child_id": instance.child_id,
             "tags": instance.tags.all(),
         }
 
@@ -246,6 +256,8 @@ def _add_diaper_changes(min_date, max_date, events, child):
                 },
                 "edit_link": reverse("core:diaperchange-update", args=[instance.id]),
                 "model_name": instance.model_name,
+                "pk": instance.pk,
+                "child_id": instance.child_id,
                 "tags": instance.tags.all(),
             }
         )
@@ -290,6 +302,8 @@ def _add_medication(min_date, max_date, events, child):
                     "details": details,
                     "edit_link": edit_link,
                     "model_name": instance.model_name,
+                    "pk": instance.pk,
+                    "child_id": instance.child_id,
                     "type": "start" if instance.next_dose_time else None,
                     "tags": instance.tags.all(),
                 }
@@ -306,6 +320,8 @@ def _add_medication(min_date, max_date, events, child):
                     "details": [],
                     "edit_link": edit_link,
                     "model_name": instance.model_name,
+                    "pk": instance.pk,
+                    "child_id": instance.child_id,
                     "type": "end",
                     "tags": instance.tags.all(),
                 }
@@ -323,6 +339,8 @@ def _add_notes(min_date, max_date, events, child):
                 "details": [instance.note],
                 "edit_link": reverse("core:note-update", args=[instance.id]),
                 "model_name": instance.model_name,
+                "pk": instance.pk,
+                "child_id": instance.child_id,
                 "tags": instance.tags.all(),
             }
         )
@@ -350,6 +368,8 @@ def _add_temperature_measurements(min_date, max_date, events, child):
                 "details": details,
                 "edit_link": reverse("core:temperature-update", args=[instance.id]),
                 "model_name": instance.model_name,
+                "pk": instance.pk,
+                "child_id": instance.child_id,
                 "tags": instance.tags.all(),
             }
         )

@@ -205,6 +205,18 @@ class ChildSerializer(serializers.HyperlinkedModelSerializer):
             data["picture"] = None
         return data
 
+    def validate(self, attrs):
+        from family.scope import can_view_media
+
+        request = self.context.get("request")
+        if (
+            "picture" in attrs
+            and request is not None
+            and not can_view_media(request.user)
+        ):
+            raise ValidationError({"picture": "You do not have access to photos."})
+        return super().validate(attrs)
+
 
 class DiaperChangeSerializer(CoreModelSerializer, TaggableSerializer):
     class Meta:
@@ -272,6 +284,27 @@ class NoteSerializer(CoreModelSerializer, TaggableSerializer):
     class Meta:
         model = models.Note
         fields = ("id", "child", "note", "image", "time", "tags")
+
+    def to_representation(self, instance):
+        from family.scope import can_view_media
+
+        data = super().to_representation(instance)
+        request = self.context.get("request")
+        if request is not None and not can_view_media(request.user):
+            data["image"] = None
+        return data
+
+    def validate(self, attrs):
+        from family.scope import can_view_media
+
+        request = self.context.get("request")
+        if (
+            "image" in attrs
+            and request is not None
+            and not can_view_media(request.user)
+        ):
+            raise ValidationError({"image": "You do not have access to photos."})
+        return super().validate(attrs)
 
 
 class SleepSerializer(CoreModelWithDurationSerializer, TaggableSerializer):

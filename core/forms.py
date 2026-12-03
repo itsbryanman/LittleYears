@@ -249,7 +249,9 @@ class CoreModelForm(forms.ModelForm):
                 "fields": [],
             }
             for field_name in fieldset["fields"]:
-                hyrdrated_fieldset["fields"].append(bound_field_dict[field_name])
+                # A field may have been removed for this user.
+                if field_name in bound_field_dict:
+                    hyrdrated_fieldset["fields"].append(bound_field_dict[field_name])
 
             hydrated_fieldsets.append(hyrdrated_fieldset)
 

@@ -1,9 +1,10 @@
 # -*- coding: utf-8 -*-
-from django.conf.urls.static import static
+import re
+
 from django.conf import settings
 from django.contrib import admin
 from django.contrib.auth import views as auth_views
-from django.urls import include, path, reverse_lazy
+from django.urls import include, path, re_path, reverse_lazy
 
 from . import views
 
@@ -59,5 +60,18 @@ urlpatterns = [
     path("", include("family.urls", namespace="family")),
 ]
 
-if settings.DEBUG:  # pragma: no cover
-    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+# Uploaded media is served through an access-checked view whenever it is
+# stored on the local file system. (With S3-compatible storage, files are
+# served by the storage provider.)
+if settings.STORAGES["default"]["BACKEND"] == (
+    "django.core.files.storage.FileSystemStorage"
+):
+    from family.media import ProtectedMedia
+
+    urlpatterns += [
+        re_path(
+            r"^{}(?P<path>.+)$".format(re.escape(settings.MEDIA_URL.lstrip("/"))),
+            ProtectedMedia.as_view(),
+            name="media",
+        )
+    ]

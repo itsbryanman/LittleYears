@@ -35,7 +35,20 @@ def _prepare_timeline_context_data(context, date, child=None, user=None):
     pass
 
 
+#: Upload fields that are hidden from users without photo access.
+MEDIA_FIELDS = ("picture", "image")
+
+
 class CoreFormMixin:
+    def get_form(self, form_class=None):
+        from family.scope import can_view_media
+
+        form = super().get_form(form_class)
+        if not can_view_media(self.request.user):
+            for name in MEDIA_FIELDS:
+                form.fields.pop(name, None)
+        return form
+
     def get_form_kwargs(self):
         kwargs = super().get_form_kwargs()
         if issubclass(self.get_form_class(), forms.CoreModelForm):
