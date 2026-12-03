@@ -1,0 +1,40 @@
+{% extends "babybuddy/page.html" %}
+{% load i18n %}
+{% block title %}
+    {% trans "About" %}
+{% endblock %}
+{% block breadcrumbs %}
+    <li class="breadcrumb-item active" aria-current="page">{% trans "About" %}</li>
+{% endblock %}
+{% block content %}
+    <h1>LittleYears</h1>
+    <p class="lead">{% trans "A self-hosted parenting companion. Your family, your data." %}</p>
+    <dl class="row">
+        <dt class="col-sm-3">{% trans "Version" %}</dt>
+        <dd class="col-sm-9">
+            {{ version }}
+        </dd>
+        <dt class="col-sm-3">{% trans "Based on" %}</dt>
+        <dd class="col-sm-9">
+            Baby Buddy {{ upstream_version }}
+        </dd>
+        <dt class="col-sm-3">{% trans "Source code" %}</dt>
+        <dd class="col-sm-9">
+            <a href="https://github.com/itsbryanman/LittleYears">github.com/itsbryanman/LittleYears</a>
+        </dd>
+    </dl>
+    <h2 class="h4 mt-4">{% trans "Attribution" %}</h2>
+    <p>
+        {% blocktrans trimmed %}
+            LittleYears is an independent fork of Baby Buddy and keeps its
+            activity tracking, API and webhooks. Baby Buddy is developed by its own
+            contributors; LittleYears is not affiliated with or endorsed by the
+            Baby Buddy project.
+        {% endblocktrans %}
+    </p>
+    <p>
+        <a href="https://github.com/babybuddy/babybuddy">github.com/babybuddy/babybuddy</a>
+    </p>
+    <h2 class="h4 mt-4">{% trans "License" %}</h2>
+    <pre class="small border rounded p-3" tabindex="0">{{ license_text }}</pre>
+{% endblock %}

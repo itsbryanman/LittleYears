@@ -9,9 +9,7 @@
                      height="30"
                      class="d-inline-block align-top"
                      alt="">
-                <span class="d-none d-lg-inline-block">
-                    <span class="text-primary">Baby</span> Buddy
-                </span>
+                <span class="d-none d-lg-inline-block">LittleYears</span>
             </a>
             <div class="d-lg-none d-md-none d-flex me-auto p-0 ms-2">
                 <div>
@@ -363,10 +361,10 @@
                                        class="dropdown-item">{% trans "Database Admin" %}</a>
                                 {% endif %}
                                 <h6 class="dropdown-header">{% trans "Support" %}</h6>
-                                <a href="https://github.com/babybuddy/babybuddy" class="dropdown-item">
+                                <a href="{% url 'babybuddy:about' %}" class="dropdown-item">{% trans "About" %}</a>
+                                <a href="https://github.com/itsbryanman/LittleYears"
+                                   class="dropdown-item">
                                     <i class="icon-source" aria-hidden="true"></i> {% trans "Source Code" %}</a>
-                                <a href="https://gitter.im/babybuddy/Lobby" class="dropdown-item">
-                                    <i class="icon-chat" aria-hidden="true"></i> {% trans "Chat / Support" %}</a>
                                 <h6 class="dropdown-header">v{% version_string %}</h6>
                             </div>
                         </li>

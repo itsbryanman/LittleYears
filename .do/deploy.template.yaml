@@ -1,11 +1,11 @@
 spec:
-  name: babybuddy
+  name: littleyears
   services:
     - name: app
       environment_slug: python
       git:
         branch: master
-        repo_clone_url: https://github.com/babybuddy/babybuddy.git
+        repo_clone_url: https://github.com/itsbryanman/LittleYears.git
       envs:
         - key: ALLOWED_HOSTS
           scope: RUN_TIME

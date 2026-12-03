@@ -1,6 +1,8 @@
 # -*- coding: utf-8 -*-
 import json
+import os
 
+from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import get_user_model
 from django.contrib.auth import update_session_auth_hash
@@ -298,3 +300,25 @@ class Welcome(LoginRequiredMixin, TemplateView):
     """
 
     template_name = "babybuddy/welcome.html"
+
+
+class About(LoginRequiredMixin, TemplateView):
+    """
+    Version, license and upstream attribution.
+    """
+
+    template_name = "babybuddy/about.html"
+
+    def get_context_data(self, **kwargs):
+        import babybuddy
+
+        context = super().get_context_data(**kwargs)
+        context["version"] = babybuddy.__version__
+        context["upstream_version"] = babybuddy.UPSTREAM_VERSION
+        license_path = os.path.join(settings.BASE_DIR, "LICENSE")
+        try:
+            with open(license_path, encoding="utf-8") as handle:
+                context["license_text"] = handle.read()
+        except OSError:  # pragma: no cover - packaging without the file
+            context["license_text"] = ""
+        return context

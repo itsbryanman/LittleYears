@@ -45,8 +45,12 @@ r"""
  '----------------' '----------------' '----------------' '----------------'
 """  # noqa
 
-__title__ = "Baby Buddy"
-__version__ = "2.11.0"
+__title__ = "LittleYears"
+__version__ = "0.1.0"
+
+#: The Baby Buddy release this code base was forked from. Kept so that
+#: support requests and migrations can name the upstream schema they match.
+UPSTREAM_VERSION = "2.11.0"
 __license__ = "BSD 2-Clause"
 
 VERSION = __version__
