@@ -1,7 +1,8 @@
 {% extends "babybuddy/base.html" %}
 {% load babybuddy i18n static timers %}
 {% block nav %}
-    <nav class="navbar navbar-expand-md navbar bg-dark sticky-top">
+    <nav class="navbar navbar-expand-xl ly-topbar sticky-top"
+         aria-label="{% trans 'Main' %}">
         <div class="container-fluid">
             <a class="navbar-brand me-2" href={% url "babybuddy:root-router" %}>
                 <img src="{% static "babybuddy/logo/icon-brand.png" %}"
@@ -11,25 +12,7 @@
                      alt="">
                 <span class="d-none d-lg-inline-block">LittleYears</span>
             </a>
-            <div class="d-lg-none d-md-none d-flex me-auto p-0 ms-2">
-                <div>
-                    <a class="text-body-secondary"
-                       href="{% url 'dashboard:dashboard' %}"
-                       aria-expanded="false"><i class="icon-2x icon-dashboard"
-   aria-hidden="true"></i>
-                    </a>
-                    &nbsp;
-                </div>
-                <div>
-                    <a class="text-body-secondary"
-                       href="{% url 'core:timeline' %}"
-                       aria-expanded="false"><i class="icon-2x icon-timeline"
-   aria-hidden="true"></i>
-                    </a>
-                    &nbsp;
-                </div>
-            </div>
-            <div class="d-lg-none d-md-none d-flex ms-auto p-0 me-2">
+            <div class="d-xl-none d-flex ms-auto p-0 me-2">
                 {% quick_timer_nav %}
                 <div class="dropdown show">
                     <a class="text-success"
@@ -102,16 +85,22 @@
             </button>
             <div class="collapse navbar-collapse" id="navbar-app">
                 <ul class="navbar-nav me-auto">
-                    <li class="nav-item{% if request.path == '/' %} active{% endif %}">
-                        <a class="nav-link" href="{% url 'dashboard:dashboard' %}">
+                    {% primary_navigation as destinations %}
+                    {% for dest in destinations %}
+                        <li class="nav-item">
+                            <a class="nav-link{% if dest.active %} active{% endif %}"
+                               href="{{ dest.url }}"
+                               {% if dest.active %}aria-current="page"{% endif %}>
+                                <i class="icon-{{ dest.icon }}" aria-hidden="true"></i>
+                                {{ dest.label }}
+                            </a>
+                        </li>
+                    {% endfor %}
+                    <li class="nav-item">
+                        <a class="nav-link{% if request.path == '/dashboard/' %} active{% endif %}"
+                           href="{% url 'dashboard:dashboard' %}">
                             <i class="icon-dashboard" aria-hidden="true"></i>
                             {% trans "Dashboard" %}
-                        </a>
-                    </li>
-                    <li class="nav-item{% if request.path == '/timeline' %} active{% endif %}">
-                        <a class="nav-link" href="{% url 'core:timeline' %}">
-                            <i class="icon-timeline" aria-hidden="true"></i>
-                            {% trans "Timeline" %}
                         </a>
                     </li>
                     <li class="nav-item dropdown">
@@ -375,4 +364,17 @@
             </div>
         </div>
     </nav>
+    {% primary_navigation as destinations %}
+    {% if destinations %}
+        <nav class="ly-tabbar" aria-label="{% trans 'Sections' %}">
+            {% for dest in destinations|slice:":5" %}
+                <a href="{{ dest.url }}"
+                   {% if dest.active %}aria-current="page"{% endif %}>
+                    <i class="icon-{{ dest.icon }}" aria-hidden="true"></i>
+                    <span>{{ dest.label }}</span>
+                </a>
+            {% endfor %}
+        </nav>
+    {% endif %}
 {% endblock %}
+{% block body_class %}ly-has-tabbar{% endblock %}

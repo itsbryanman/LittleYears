@@ -64,6 +64,7 @@ const config = {
     ],
     app: [
       "babybuddy/static_src/js/babybuddy.js",
+      "babybuddy/static_src/js/littleyears.js",
       "core/static_src/js/*.js",
       "dashboard/static_src/js/*.js",
     ],

@@ -37,7 +37,7 @@ INSTALLED_APPS = [
     "babybuddy.apps.BabyBuddyConfig",
     "core.apps.CoreConfig",
     "corsheaders",
-    "dashboard",
+    "dashboard.apps.DashboardConfig",
     "reports",
     "webhooks.apps.WebhooksConfig",
     "events.apps.EventsConfig",

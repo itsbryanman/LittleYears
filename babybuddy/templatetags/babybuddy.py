@@ -111,3 +111,14 @@ def confirm_unlock_text(object):
             "name": format_html('<span class="text-info">{}</span>', str(object)),
         }
     )
+
+
+@register.simple_tag(takes_context=True)
+def primary_navigation(context):
+    """Primary destinations for the current user (see babybuddy.navigation)."""
+    from babybuddy import navigation
+
+    request = context.get("request")
+    if request is None:
+        return []
+    return navigation.for_request(request)

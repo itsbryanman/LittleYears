@@ -35,7 +35,7 @@ class ViewsTestCase(TestCase):
 
     def test_root_router(self):
         page = self.c.get("/")
-        self.assertEqual(page.url, "/dashboard/")
+        self.assertEqual(page.url, "/today/")
 
     @override_settings(ROLLING_SESSION_REFRESH=1)
     def test_rolling_sessions(self):

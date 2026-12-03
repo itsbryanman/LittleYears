@@ -5,10 +5,23 @@
 {% get_current_timezone as TIMEZONE %}
 <!DOCTYPE html>
 <html lang="{{ LANGUAGE_CODE }}"
-      data-bs-theme="dark"
+      data-bs-theme="{% if ly_theme == 'dark' %}dark{% else %}light{% endif %}"
       dir="{{ LANGUAGE_BIDI|yesno:"rtl,ltr" }}">
     <head>
         <meta charset="utf-8" />
+        <script>
+            (function() {
+                var theme = "{{ ly_theme|default:'auto' }}";
+                var root = document.documentElement;
+                if (theme !== "auto") return;
+                var query = window.matchMedia("(prefers-color-scheme: dark)");
+                var apply = function() {
+                    root.setAttribute("data-bs-theme", query.matches ? "dark" : "light");
+                };
+                apply();
+                if (query.addEventListener) query.addEventListener("change", apply);
+            })();
+        </script>
         <title>
             {% block title %}{% endblock %}
         | LittleYears</title>
@@ -41,7 +54,7 @@
         <meta name="viewport"
               content="width=device-width, initial-scale=1, shrink-to-fit=no" />
     </head>
-    <body>
+    <body class="{% block body_class %}{% endblock %}">
         {% block nav %}{% endblock %}
         {% block breadcrumb_nav %}
             <nav aria-label="breadcrumb" role="navigation">

@@ -1,0 +1,138 @@
+{% extends "babybuddy/page.html" %}
+{% load i18n %}
+{% block title %}
+    {% trans "History" %}
+{% endblock %}
+{% block breadcrumbs %}
+    <li class="breadcrumb-item active" aria-current="page">{% trans "History" %}</li>
+{% endblock %}
+{% block content %}
+    <div class="ly-page">
+        <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+            <h1 class="h3 mb-0 me-auto">
+                {% if is_today %}
+                    {% trans "Today" %}
+                {% else %}
+                    {{ day|date:"DATE_FORMAT" }}
+                {% endif %}
+            </h1>
+            <nav class="btn-group" aria-label="{% trans 'Choose day' %}">
+                <a class="btn ly-quick-btn"
+                   href="?{% if child %}child={{ child.slug }}&amp;{% endif %}date={{ previous_day|date:'Y-m-d' }}">
+                    <i class="icon-angle-left" aria-hidden="true"></i>
+                    <span class="visually-hidden">{% trans "Previous day" %}</span>
+                </a>
+                {% if next_day %}
+                    <a class="btn ly-quick-btn"
+                       href="?{% if child %}child={{ child.slug }}&amp;{% endif %}date={{ next_day|date:'Y-m-d' }}">
+                        <i class="icon-angle-right" aria-hidden="true"></i>
+                        <span class="visually-hidden">{% trans "Next day" %}</span>
+                    </a>
+                {% endif %}
+            </nav>
+        </div>
+        <details class="ly-surface mb-3"
+                 {% if selected_categories or caregiver or child %}open{% endif %}>
+            <summary class="p-3">{% trans "Filters" %}</summary>
+            <form method="get" class="px-3 pb-3" aria-label="{% trans 'Filters' %}">
+                <div class="row g-3">
+                    <div class="col-sm-6 col-lg-3">
+                        <label class="form-label" for="h-date">{% trans "Date" %}</label>
+                        <input class="form-control"
+                               type="date"
+                               id="h-date"
+                               name="date"
+                               value="{{ day|date:'Y-m-d' }}">
+                    </div>
+                    {% if children|length > 1 %}
+                        <div class="col-sm-6 col-lg-3">
+                            <label class="form-label" for="h-child">{% trans "Child" %}</label>
+                            <select class="form-select" id="h-child" name="child">
+                                <option value="">{% trans "All children" %}</option>
+                                {% for each in children %}
+                                    <option value="{{ each.slug }}"
+                                            {% if child and each.pk == child.pk %}selected{% endif %}>
+                                        {{ each.first_name }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    {% endif %}
+                    <div class="col-sm-6 col-lg-3">
+                        <label class="form-label" for="h-caregiver">{% trans "Recorded by" %}</label>
+                        <select class="form-select" id="h-caregiver" name="caregiver">
+                            <option value="">{% trans "Anyone" %}</option>
+                            {% for person in caregivers %}
+                                <option value="{{ person.pk }}"
+                                        {% if caregiver == person.pk|stringformat:"s" %}selected{% endif %}>
+                                    {% firstof person.get_full_name person.username %}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <fieldset class="col-12">
+                        <legend class="form-label fs-6">{% trans "Show" %}</legend>
+                        <div class="d-flex flex-wrap gap-3">
+                            {% for key, label in categories %}
+                                <div class="form-check">
+                                    <input class="form-check-input"
+                                           type="checkbox"
+                                           name="category"
+                                           value="{{ key }}"
+                                           id="h-cat-{{ key }}"
+                                           {% if key in selected_categories %}checked{% endif %}>
+                                    <label class="form-check-label" for="h-cat-{{ key }}">{{ label }}</label>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    </fieldset>
+                </div>
+                <button type="submit" class="btn btn-primary mt-3">{% trans "Apply" %}</button>
+                <a class="btn btn-link mt-3" href="{% url 'dashboard:history' %}">{% trans "Clear" %}</a>
+            </form>
+        </details>
+        {% if events %}
+            <ul class="ly-timeline ly-surface">
+                {% for event in events %}
+                    <li>
+                        <time class="ly-time"
+                              datetime="{{ event.time.isoformat }}">{{ event.time|time:"TIME_FORMAT" }}</time>
+                        <div class="flex-grow-1">
+                            <div>
+                                {% if event.event %}
+                                    {{ event.event }}
+                                {% else %}
+                                    {{ event.details|first }}
+                                {% endif %}
+                                {% if event.duration %}<span class="text-body-secondary">({{ event.duration }})</span>{% endif %}
+                            </div>
+                            {% if event.event and event.details %}
+                                <div class="small text-body-secondary">{{ event.details|join:" · " }}</div>
+                            {% endif %}
+                            {% if event.recorded_by or event.recorded_later %}
+                                <div class="small text-body-secondary">
+                                    {% if event.recorded_by %}
+                                        {% firstof event.recorded_by.get_full_name event.recorded_by.username as who %}
+                                        {% if event.recorded_later %}
+                                            {% blocktrans with at=event.recorded_at|date:"SHORT_DATETIME_FORMAT" %}Recorded by {{ who }} at {{ at }}{% endblocktrans %}
+                                        {% else %}
+                                            {% blocktrans %}Recorded by {{ who }}{% endblocktrans %}
+                                        {% endif %}
+                                    {% else %}
+                                        {% blocktrans with at=event.recorded_at|date:"SHORT_DATETIME_FORMAT" %}Recorded at {{ at }}{% endblocktrans %}
+                                    {% endif %}
+                                </div>
+                            {% endif %}
+                        </div>
+                        {% if event.can_edit %}
+                            <a class="btn btn-sm ly-quick-btn align-self-start"
+                               href="{{ event.edit_link }}">{% trans "Edit" %}</a>
+                        {% endif %}
+                    </li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <div class="ly-surface ly-empty">{% trans "Nothing recorded for this day." %}</div>
+        {% endif %}
+    </div>
+{% endblock %}

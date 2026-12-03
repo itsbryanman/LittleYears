@@ -67,11 +67,11 @@ def csrf_failure(request, reason=""):
 
 class RootRouter(LoginRequiredMixin, RedirectView):
     """
-    Redirects to the site dashboard.
+    Redirects to the Today screen.
     """
 
     def get_redirect_url(self, *args, **kwargs):
-        self.url = reverse("dashboard:dashboard")
+        self.url = reverse("dashboard:today")
         return super(RootRouter, self).get_redirect_url(self, *args, **kwargs)
 
 

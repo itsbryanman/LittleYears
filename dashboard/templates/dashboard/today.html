@@ -1,0 +1,176 @@
+{% extends "babybuddy/page.html" %}
+{% load i18n duration littleyears static %}
+{% block title %}
+    {% trans "Today" %}
+{% endblock %}
+{% block breadcrumb_nav %}{% endblock %}
+{% block content %}
+    <div class="ly-page" id="ly-today" data-child="{{ child.pk }}">
+        <header class="d-flex flex-wrap align-items-end gap-2 mt-3 mb-3">
+            <div class="me-auto">
+                <p class="text-body-secondary mb-1">{{ greeting }}</p>
+                <h1 class="h3 mb-0">
+                    {{ child.first_name }} <span class="text-body-secondary fw-normal">· {{ age }}</span>
+                </h1>
+            </div>
+            <span class="ly-sync-status" data-ly-sync-status hidden></span>
+        </header>
+        {% if children|length > 1 %}
+            <nav class="ly-chip-row mb-4" aria-label="{% trans 'Choose child' %}">
+                {% for each in children %}
+                    <a class="ly-chip"
+                       href="{% url 'dashboard:today' %}?child={{ each.slug }}"
+                       {% if each.pk == child.pk %}aria-current="true"{% endif %}>{{ each.first_name }}</a>
+                {% endfor %}
+            </nav>
+        {% endif %}
+        {% if undo %}
+            <form method="post"
+                  action="{% url 'dashboard:undo' %}"
+                  class="alert alert-secondary d-flex align-items-center gap-2"
+                  role="status">
+                {% csrf_token %}
+                <input type="hidden" name="token" value="{{ undo.token }}">
+                <span class="me-auto">{% blocktrans with what=undo.label %}Logged: {{ what }}{% endblocktrans %}</span>
+                <button type="submit" class="btn btn-sm btn-outline-secondary">{% trans "Undo" %}</button>
+            </form>
+        {% endif %}
+        {% for item in timers %}
+            <section class="ly-surface ly-cat ly-cat-sleep p-3 mb-3"
+                     aria-label="{% trans 'Running timer' %}">
+                <div class="d-flex flex-wrap align-items-center gap-3">
+                    <div class="me-auto">
+                        <div class="ly-section-title mb-1">{{ item.timer }}</div>
+                        <div class="ly-timer-value"
+                             data-ly-elapsed-since="{{ item.timer.start.isoformat }}"
+                             aria-live="off">{{ item.timer.duration|duration_string }}</div>
+                        <div class="small text-body-secondary">
+                            {% blocktrans with start=item.timer.start|time:"TIME_FORMAT" who=item.timer.user_username %}Started {{ start }} · by {{ who }}{% endblocktrans %}
+                        </div>
+                    </div>
+                    <div class="d-flex flex-wrap gap-2">
+                        {% if item.target %}
+                            <a class="btn btn-primary"
+                               href="{% url item.target.0 %}?timer={{ item.timer.pk }}&amp;child={{ child.slug }}">{{ item.target.1 }}</a>
+                        {% else %}
+                            <a class="btn btn-primary"
+                               href="{% url 'core:timer-detail' item.timer.pk %}">{% trans "Finish" %}</a>
+                        {% endif %}
+                    </div>
+                </div>
+            </section>
+        {% endfor %}
+        {% if stats %}
+            <section class="row g-2 mb-4" aria-label="{% trans 'Summary' %}">
+                {% for stat in stats %}
+                    <div class="col-6 col-md-3">
+                        <div class="ly-surface ly-stat ly-cat ly-cat-{{ stat.category }} h-100">
+                            <div class="ly-stat-label">{{ stat.label }}</div>
+                            <div class="ly-stat-value">
+                                {% if "since" in stat %}
+                                    {% if stat.since %}
+                                        <time datetime="{{ stat.since.isoformat }}"
+                                              title="{{ stat.since|date:'SHORT_DATETIME_FORMAT' }}">
+                                            {% blocktrans with since=stat.since|compact_since:now %}{{ since }} ago{% endblocktrans %}
+                                        </time>
+                                    {% else %}
+                                        <span class="text-body-secondary">{% trans "None yet" %}</span>
+                                    {% endif %}
+                                {% elif "duration" in stat %}
+                                    {% if stat.duration %}
+                                        {{ stat.duration|compact }}
+                                    {% else %}
+                                        <span class="text-body-secondary">{% trans "None yet" %}</span>
+                                    {% endif %}
+                                {% else %}
+                                    {{ stat.value }}
+                                {% endif %}
+                            </div>
+                            {% if stat.detail %}<div class="small text-body-secondary">{{ stat.detail }}</div>{% endif %}
+                        </div>
+                    </div>
+                {% endfor %}
+            </section>
+        {% endif %}
+        {% if quick or more %}
+            <section class="mb-4" aria-labelledby="ly-quick-title">
+                <h2 class="ly-section-title" id="ly-quick-title">{% trans "Quick log" %}</h2>
+                {% if quick %}
+                    <form method="post"
+                          action="{% url 'dashboard:quick-log' %}"
+                          data-ly-offline-form="quick-log">
+                        {% csrf_token %}
+                        <input type="hidden" name="child" value="{{ child.pk }}">
+                        <div class="ly-quick mb-2">
+                            {% for button in quick %}
+                                <button type="submit"
+                                        name="action"
+                                        value="{{ button.action }}"
+                                        class="btn ly-quick-btn ly-cat ly-cat-{{ button.category }}">
+                                    <i class="icon-{{ button.icon }} ly-cat-icon" aria-hidden="true"></i>
+                                    <span>{{ button.label }}</span>
+                                </button>
+                            {% endfor %}
+                        </div>
+                        <div class="d-flex align-items-center gap-2 small">
+                            <label for="ly-ago" class="text-body-secondary">{% trans "When" %}</label>
+                            <select id="ly-ago" name="ago" class="form-select form-select-sm w-auto">
+                                {% for minutes in backdate_choices %}
+                                    <option value="{{ minutes }}">
+                                        {% if minutes %}
+                                            {% blocktrans %}{{ minutes }} min ago{% endblocktrans %}
+                                        {% else %}
+                                            {% trans "Now" %}
+                                        {% endif %}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </form>
+                {% endif %}
+                {% if more %}
+                    <details class="mt-3">
+                        <summary class="btn btn-link px-0">{% trans "More entry types" %}</summary>
+                        <div class="list-group mt-2">
+                            {% for link in more %}
+                                <a class="list-group-item list-group-item-action d-flex align-items-center gap-2"
+                                   href="{{ link.url }}?child={{ child.slug }}">
+                                    <i class="icon-{{ link.icon }}" aria-hidden="true"></i>
+                                    {{ link.label }}
+                                </a>
+                            {% endfor %}
+                        </div>
+                    </details>
+                {% endif %}
+            </section>
+        {% endif %}
+        {% for panel in panels %}
+            {% include panel.template with panel=panel.context %}
+        {% endfor %}
+        <section class="mb-4" aria-labelledby="ly-recent-title">
+            <div class="d-flex align-items-baseline">
+                <h2 class="ly-section-title me-auto" id="ly-recent-title">{% trans "Earlier today" %}</h2>
+                <a class="small"
+                   href="{% url 'dashboard:history' %}?child={{ child.slug }}">{% trans "Full history" %}</a>
+            </div>
+            {% if recent %}
+                <ul class="ly-timeline ly-surface">
+                    {% for event in recent %}
+                        <li>
+                            <span class="ly-time">{{ event.time|time:"TIME_FORMAT" }}</span>
+                            <span>
+                                {% if event.event %}
+                                    {{ event.event }}
+                                {% else %}
+                                    {{ event.details|first|truncatechars:80 }}
+                                {% endif %}
+                            </span>
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <div class="ly-surface ly-empty">{% trans "Nothing logged yet today." %}</div>
+            {% endif %}
+        </section>
+    </div>
+{% endblock %}

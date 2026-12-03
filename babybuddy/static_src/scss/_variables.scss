@@ -16,14 +16,17 @@ $gray-800: #343a40;
 $gray-900: #212529;
 $black: #000;
 
-$primary: #37abe9;
-$danger: #a72431;
+// LittleYears palette: sage accent on warm neutrals. Category colours are
+// defined as CSS custom properties in littleyears.scss so they can differ
+// between light and dark themes.
+$primary: #4f6f55;
+$danger: #a3333d;
 $error: $danger;
-$secondary: #ff8f00;
-$warning: #ffbe42;
-$success: #239556;
-$debug: #5abccc;
-$info: #44c4dd;
+$secondary: #8a6a3a;
+$warning: #d9a441;
+$success: #2f7a4d;
+$debug: #5c8fae;
+$info: #4d7fa6;
 $light: $gray-100;
 $dark: $gray-800;
 
@@ -39,12 +42,12 @@ $carousel-dark-control-icon-filter: none;
 // Components
 
 $border-color: $gray-200;
-$component-active-color: $gray-400;
+$component-active-color: $white;
 $component-active-bg: $primary;
 
 // Links
 
-$link-color: $info;
+$link-color: $primary;
 $link-decoration: none;
 $link-hover-color: color.adjust($link-color, $lightness: -15%);
 
@@ -52,4 +55,4 @@ $link-hover-color: color.adjust($link-color, $lightness: -15%);
 
 $table-cell-padding-y: 0.75rem;
 $table-cell-padding-x: 0.75rem;
-$table-striped-bg: $dark;
+$enable-dark-mode: true;

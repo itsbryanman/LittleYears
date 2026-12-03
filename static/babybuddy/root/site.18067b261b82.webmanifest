@@ -1,0 +1,56 @@
+{
+  "name": "LittleYears",
+  "short_name": "LittleYears",
+  "icons": [
+    {
+      "src": "android-chrome-192x192.png?v=20261202",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "android-chrome-512x512.png?v=20261202",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ],
+  "lang": "en-US",
+  "start_url": "/",
+  "display": "standalone",
+  "theme_color": "#5b7a61",
+  "background_color": "#faf7f2",
+  "shortcuts": [
+    {
+      "name": "Start a timer",
+      "url": "/timers/add/"
+    },
+    {
+      "name": "Record a change",
+      "url": "/changes/add/"
+    },
+    {
+      "name": "Record a feed",
+      "url": "/feedings/add/"
+    },
+    {
+      "name": "Record a pumping",
+      "url": "/pumping/add/"
+    },
+    {
+      "name": "Record a sleep",
+      "url": "/sleep/add/"
+    },
+    {
+      "name": "Record tummy time",
+      "url": "/tummy-time/add/"
+    }
+  ],
+  "description": "A self-hosted parenting companion. Your family, your data.",
+  "id": "/",
+  "scope": "/"
+}

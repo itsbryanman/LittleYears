@@ -1,0 +1,389 @@
+// LittleYears design tokens and app shell.
+
+// Colour meaning is always paired with a text label or icon; category
+// colours are an aid, never the only signal.
+
+:root {
+    --ly-space-1: 0.25rem;
+    --ly-space-2: 0.5rem;
+    --ly-space-3: 0.75rem;
+    --ly-space-4: 1rem;
+    --ly-space-5: 1.5rem;
+    --ly-space-6: 2rem;
+    --ly-radius: 0.75rem;
+    --ly-radius-sm: 0.5rem;
+    --ly-touch: 44px;
+    --ly-tabbar-h: 64px;
+}
+
+[data-bs-theme='light'] {
+    --bs-body-bg: #faf7f2;
+    --bs-body-bg-rgb: 250, 247, 242;
+    --bs-body-color: #2a2d2b;
+    --bs-body-color-rgb: 42, 45, 43;
+    --bs-emphasis-color: #161816;
+    --bs-secondary-color: #5d625e;
+    --bs-secondary-bg: #efeae1;
+    --bs-tertiary-bg: #f4f0e8;
+    --bs-border-color: #e0d9cc;
+    --bs-link-color: #3f5c45;
+    --bs-link-color-rgb: 63, 92, 69;
+    --bs-link-hover-color: #2c4231;
+    --bs-link-hover-color-rgb: 44, 66, 49;
+    --ly-surface: #ffffff;
+    --ly-surface-raised: #ffffff;
+    --ly-accent: #4f6f55;
+    --ly-accent-soft: #e3ebe2;
+    --ly-focus: #2f5bd3;
+    --ly-cat-sleep: #7563b0;
+    --ly-cat-meal: #a8741c;
+    --ly-cat-hydration: #3f78a6;
+    --ly-cat-diaper: #5b7a61;
+    --ly-cat-health: #a3424c;
+    --ly-cat-memory: #8a5a8f;
+    --ly-cat-other: #6b6f6c;
+}
+
+[data-bs-theme='dark'] {
+    --bs-body-bg: #151816;
+    --bs-body-bg-rgb: 21, 24, 22;
+    --bs-body-color: #e6e2d8;
+    --bs-body-color-rgb: 230, 226, 216;
+    --bs-emphasis-color: #fbf8f1;
+    --bs-secondary-color: #a9aca6;
+    --bs-secondary-bg: #222723;
+    --bs-tertiary-bg: #1c201d;
+    --bs-border-color: #353c37;
+    --bs-link-color: #9cc3a3;
+    --bs-link-color-rgb: 156, 195, 163;
+    --bs-link-hover-color: #bfdcc4;
+    --bs-link-hover-color-rgb: 191, 220, 196;
+    --ly-surface: #1c201d;
+    --ly-surface-raised: #232824;
+    --ly-accent: #9cc3a3;
+    --ly-accent-soft: #24302733;
+    --ly-focus: #8fb4ff;
+    --ly-cat-sleep: #b3a6e6;
+    --ly-cat-meal: #e0b35e;
+    --ly-cat-hydration: #8fbfe6;
+    --ly-cat-diaper: #9cc3a3;
+    --ly-cat-health: #e39aa2;
+    --ly-cat-memory: #d3a6d8;
+    --ly-cat-other: #b3b6b1;
+}
+
+// Focus is always visible for keyboard users.
+:focus-visible {
+    outline: 3px solid var(--ly-focus);
+    outline-offset: 2px;
+}
+
+.btn:focus-visible,
+.form-control:focus-visible,
+.form-select:focus-visible,
+.form-check-input:focus-visible {
+    outline: 3px solid var(--ly-focus);
+    outline-offset: 2px;
+    box-shadow: none;
+}
+
+// Minimum touch target size on touch screens.
+@media (pointer: coarse) {
+    .btn,
+    .nav-link,
+    .dropdown-item,
+    .page-link,
+    .list-group-item-action {
+        min-height: var(--ly-touch);
+    }
+
+    .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}
+
+// Upstream templates were written for a dark-only theme; keep their light
+// classes legible on the light theme.
+[data-bs-theme='light'] {
+    .text-light {
+        color: var(--bs-secondary-color) !important;
+    }
+
+    .btn-outline-light {
+        --bs-btn-color: var(--bs-body-color);
+        --bs-btn-border-color: var(--bs-border-color);
+        --bs-btn-active-color: #fff;
+        --bs-btn-active-bg: var(--ly-accent);
+        --bs-btn-active-border-color: var(--ly-accent);
+        --bs-btn-hover-color: var(--bs-body-color);
+        --bs-btn-hover-bg: var(--bs-secondary-bg);
+        --bs-btn-hover-border-color: var(--bs-border-color);
+    }
+
+    .border-light {
+        border-color: var(--bs-border-color) !important;
+    }
+
+    .modal-content {
+        color: var(--bs-body-color);
+    }
+}
+
+// App shell -----------------------------------------------------------------
+
+.ly-topbar {
+    background-color: var(--ly-surface);
+    border-bottom: 1px solid var(--bs-border-color);
+
+    .navbar-brand {
+        font-weight: 600;
+        color: var(--bs-emphasis-color);
+    }
+
+    .nav-link.active,
+    .nav-link[aria-current='page'] {
+        color: var(--ly-accent);
+        font-weight: 600;
+    }
+}
+
+.ly-tabbar {
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 1031;
+    display: flex;
+    padding-bottom: env(safe-area-inset-bottom);
+    background-color: var(--ly-surface);
+    border-top: 1px solid var(--bs-border-color);
+
+    a {
+        display: flex;
+        flex: 1 1 0;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        min-height: var(--ly-tabbar-h);
+        font-size: 0.75rem;
+        color: var(--bs-secondary-color);
+        text-decoration: none;
+
+        i {
+            font-size: 1.35rem;
+            line-height: 1.2;
+        }
+
+        &[aria-current='page'] {
+            color: var(--ly-accent);
+            font-weight: 600;
+        }
+    }
+}
+
+body.ly-has-tabbar {
+    padding-bottom: calc(var(--ly-tabbar-h) + env(safe-area-inset-bottom));
+
+    .submit-primary {
+        bottom: calc(var(--ly-tabbar-h) + env(safe-area-inset-bottom));
+    }
+}
+
+@media (min-width: 1200px) {
+    .ly-tabbar {
+        display: none;
+    }
+
+    body.ly-has-tabbar {
+        padding-bottom: 0;
+
+        .submit-primary {
+            bottom: 0;
+        }
+    }
+}
+
+// Components ----------------------------------------------------------------
+
+.ly-page {
+    max-width: 72rem;
+    margin: 0 auto;
+}
+
+.ly-surface {
+    background-color: var(--ly-surface);
+    border: 1px solid var(--bs-border-color);
+    border-radius: var(--ly-radius);
+}
+
+.ly-section-title {
+    margin-bottom: var(--ly-space-3);
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--bs-secondary-color);
+}
+
+.ly-stat {
+    padding: var(--ly-space-3) var(--ly-space-4);
+
+    .ly-stat-label {
+        font-size: 0.85rem;
+        color: var(--bs-secondary-color);
+    }
+
+    .ly-stat-value {
+        font-size: 1.25rem;
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+    }
+}
+
+.ly-timer-value {
+    font-size: 2rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+.ly-cat {
+    border-left: 4px solid var(--ly-cat-color, var(--ly-cat-other));
+}
+
+.ly-cat-sleep {
+    --ly-cat-color: var(--ly-cat-sleep);
+}
+
+.ly-cat-meal {
+    --ly-cat-color: var(--ly-cat-meal);
+}
+
+.ly-cat-hydration {
+    --ly-cat-color: var(--ly-cat-hydration);
+}
+
+.ly-cat-diaper {
+    --ly-cat-color: var(--ly-cat-diaper);
+}
+
+.ly-cat-health {
+    --ly-cat-color: var(--ly-cat-health);
+}
+
+.ly-cat-memory {
+    --ly-cat-color: var(--ly-cat-memory);
+}
+
+.ly-cat-icon {
+    color: var(--ly-cat-color, var(--ly-cat-other));
+}
+
+.ly-quick {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr));
+    gap: var(--ly-space-2);
+
+    .btn,
+    form {
+        width: 100%;
+    }
+
+    .btn {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        min-height: 4.5rem;
+        gap: var(--ly-space-1);
+        border-radius: var(--ly-radius-sm);
+
+        i {
+            font-size: 1.4rem;
+        }
+    }
+}
+
+.ly-quick-btn {
+    --bs-btn-color: var(--bs-body-color);
+    --bs-btn-bg: var(--ly-surface);
+    --bs-btn-border-color: var(--bs-border-color);
+    --bs-btn-hover-color: var(--bs-emphasis-color);
+    --bs-btn-hover-bg: var(--bs-secondary-bg);
+    --bs-btn-hover-border-color: var(--bs-border-color);
+    --bs-btn-active-color: var(--bs-emphasis-color);
+    --bs-btn-active-bg: var(--bs-secondary-bg);
+    --bs-btn-active-border-color: var(--ly-accent);
+}
+
+.ly-chip-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--ly-space-2);
+}
+
+.ly-chip {
+    display: inline-flex;
+    align-items: center;
+    min-height: 36px;
+    padding: 0 var(--ly-space-3);
+    border: 1px solid var(--bs-border-color);
+    border-radius: 999px;
+    color: var(--bs-body-color);
+    text-decoration: none;
+
+    &[aria-current='true'],
+    &.active {
+        border-color: var(--ly-accent);
+        background-color: var(--ly-accent-soft);
+        color: var(--bs-emphasis-color);
+        font-weight: 600;
+    }
+}
+
+.ly-timeline {
+    list-style: none;
+    padding-left: 0;
+
+    > li {
+        display: flex;
+        gap: var(--ly-space-3);
+        padding: var(--ly-space-3) var(--ly-space-3);
+        border-bottom: 1px solid var(--bs-border-color);
+    }
+
+    .ly-time {
+        flex: 0 0 5.5rem;
+        white-space: nowrap;
+        font-variant-numeric: tabular-nums;
+        color: var(--bs-secondary-color);
+    }
+}
+
+.ly-empty {
+    padding: var(--ly-space-5);
+    text-align: center;
+    color: var(--bs-secondary-color);
+}
+
+.ly-sync-status {
+    font-size: 0.8rem;
+    color: var(--bs-secondary-color);
+
+    &[data-state='offline'],
+    &[data-state='conflict'] {
+        color: var(--bs-warning-text-emphasis);
+    }
+}
