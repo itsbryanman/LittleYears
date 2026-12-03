@@ -180,3 +180,29 @@ class AuditLog(LoginRequiredMixin, StaffOnlyMixin, ListView):
     model = AuditRecord
     template_name = "family/audit_log.html"
     paginate_by = 50
+
+
+class SettingsHome(LoginRequiredMixin, View):
+    """Everything a user can configure, in one place."""
+
+    template_name = "family/settings.html"
+
+    def get(self, request):
+        from family.forms import PreferencesForm
+        from family.models import Preferences
+
+        form = PreferencesForm(instance=Preferences.for_user(request.user))
+        return render(request, self.template_name, {"form": form})
+
+    def post(self, request):
+        from family.forms import PreferencesForm
+        from family.models import Preferences
+
+        form = PreferencesForm(
+            request.POST, instance=Preferences.for_user(request.user)
+        )
+        if form.is_valid():
+            form.save()
+            messages.success(request, _("Preferences saved."))
+            return redirect("family:settings")
+        return render(request, self.template_name, {"form": form})

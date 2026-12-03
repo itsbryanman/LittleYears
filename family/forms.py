@@ -130,3 +130,35 @@ class MembershipForm(forms.ModelForm):
                 "children", _("Choose at least one child, or allow all children.")
             )
         return cleaned
+
+
+class PreferencesForm(forms.ModelForm):
+    quick_log = forms.MultipleChoiceField(
+        required=False,
+        widget=forms.CheckboxSelectMultiple,
+        label=_("Quick log buttons on Today"),
+    )
+
+    class Meta:
+        from family.models import Preferences
+
+        model = Preferences
+        fields = ["theme", "quick_log"]
+        widgets = {"theme": forms.RadioSelect}
+
+    def __init__(self, *args, **kwargs):
+        from dashboard.today import DEFAULT_QUICK, QUICK_ACTIONS
+
+        super().__init__(*args, **kwargs)
+        self.fields["quick_log"].choices = [
+            (key, value[0]) for key, value in QUICK_ACTIONS.items()
+        ]
+        if not self.instance.quick_log:
+            self.initial["quick_log"] = DEFAULT_QUICK
+
+    def clean_quick_log(self):
+        from dashboard.today import QUICK_ACTIONS
+
+        chosen = self.cleaned_data["quick_log"]
+        # Keep the order the actions are defined in.
+        return [key for key in QUICK_ACTIONS if key in chosen]

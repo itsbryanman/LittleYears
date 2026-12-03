@@ -11,7 +11,12 @@ class EventsConfig(AppConfig):
         from core import models as core_models
         from webhooks.delivery import deliver_pending
 
-        from . import dispatch, tracking, worker
+        from api import v2
+
+        from . import api, dispatch, tracking, worker
+
+        v2.register_path("sync/push/", api.SyncPush.as_view(), "sync-push")
+        v2.register_path("sync/pull/", api.SyncPull.as_view(), "sync-pull")
 
         for model in (
             core_models.BMI,

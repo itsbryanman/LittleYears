@@ -132,3 +132,33 @@ class HouseholdViewsTestCase(TestCase):
         self.assertEqual(response.status_code, 200)
         self.owner.membership.refresh_from_db()
         self.assertTrue(self.owner.membership.all_children)
+
+
+class SettingsHomeTestCase(TestCase):
+    def test_preferences_saved_and_applied(self):
+        user = get_user_model().objects.create_superuser("prefs", password="pw")
+        models.Child.objects.create(first_name="Alex", birth_date="2025-01-01")
+        self.client.force_login(user)
+        response = self.client.get(reverse("family:settings"))
+        self.assertContains(response, "data-ly-offline-toggle")
+        response = self.client.post(
+            reverse("family:settings"),
+            {"theme": "dark", "quick_log": ["timer_sleep", "diaper_wet"]},
+        )
+        self.assertRedirects(response, reverse("family:settings"))
+        user.ly_preferences.refresh_from_db()
+        self.assertEqual(user.ly_preferences.quick_log, ["diaper_wet", "timer_sleep"])
+        page = self.client.get(reverse("dashboard:today"))
+        self.assertContains(page, 'data-bs-theme="dark"')
+        self.assertEqual(
+            [b["action"] for b in page.context["quick"]], ["diaper_wet", "timer_sleep"]
+        )
+
+    def test_invalid_choice_rejected(self):
+        user = get_user_model().objects.create_user("p2", password="pw")
+        self.client.force_login(user)
+        response = self.client.post(
+            reverse("family:settings"), {"theme": "neon", "quick_log": ["rm"]}
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(response.context["form"].errors)

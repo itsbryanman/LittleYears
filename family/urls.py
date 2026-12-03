@@ -24,4 +24,5 @@ urlpatterns = [
     ),
     path("household/audit/", views.AuditLog.as_view(), name="audit-log"),
     path("invite/<str:token>/", views.Redeem.as_view(), name="redeem"),
+    path("preferences/", views.SettingsHome.as_view(), name="settings"),
 ]

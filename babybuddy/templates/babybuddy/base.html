@@ -54,7 +54,8 @@
         <meta name="viewport"
               content="width=device-width, initial-scale=1, shrink-to-fit=no" />
     </head>
-    <body class="{% block body_class %}{% endblock %}">
+    <body class="{% block body_class %}{% endblock %}"
+          {% if user.is_authenticated %}data-ly-user="{{ user.pk }}"{% endif %}>
         {% block nav %}{% endblock %}
         {% block breadcrumb_nav %}
             <nav aria-label="breadcrumb" role="navigation">

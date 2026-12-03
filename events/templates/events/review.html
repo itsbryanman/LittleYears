@@ -1,0 +1,64 @@
+{% extends "babybuddy/page.html" %}
+{% load i18n %}
+{% block title %}
+    {% trans "Review offline changes" %}
+{% endblock %}
+{% block breadcrumbs %}
+    <li class="breadcrumb-item active" aria-current="page">{% trans "Review offline changes" %}</li>
+{% endblock %}
+{% block content %}
+    <div class="ly-page">
+        <h1 class="h3">{% trans "Review offline changes" %}</h1>
+        <p class="text-body-secondary">
+            {% trans "These changes were made on a device while it was offline and were not saved automatically. Nothing here is merged without your decision." %}
+        </p>
+        {% for op in operations %}
+            <section class="ly-surface p-3 mb-3">
+                <div class="d-flex flex-wrap gap-2 align-items-baseline">
+                    <h2 class="h6 mb-0 me-auto">{{ op.resource }} · {{ op.op_type }}</h2>
+                    <span class="small text-body-secondary">{{ op.received|date:"SHORT_DATETIME_FORMAT" }}</span>
+                </div>
+                <p class="mt-2 mb-2">
+                    {% if op.response.code == "possible_duplicate_dose" %}
+                        {% blocktrans with t=op.response.existing_time %}A dose of the same medication is already recorded near this time ({{ t }}). Check before saving a second dose.{% endblocktrans %}
+                    {% elif op.response.code == "stale_version" %}
+                        {% trans "Someone else changed this record after this device last saw it." %}
+                    {% elif op.response.code == "deleted" %}
+                        {% trans "This record was deleted on another device." %}
+                    {% elif op.response.code == "permission_denied" %}
+                        {% trans "You no longer have permission to make this change." %}
+                    {% else %}
+                        {% trans "The server could not accept this change." %}
+                        {% if op.response.errors %}<code class="d-block small">{{ op.response.errors }}</code>{% endif %}
+                    {% endif %}
+                </p>
+                {% if op.response.request.data %}
+                    <dl class="row small mb-2">
+                        {% for key, value in op.response.request.data.items %}
+                            <dt class="col-sm-3 fw-normal text-body-secondary">{{ key }}</dt>
+                            <dd class="col-sm-9 mb-0">
+                                {{ value }}
+                            </dd>
+                        {% endfor %}
+                    </dl>
+                {% endif %}
+                <form method="post" class="d-flex gap-2">
+                    {% csrf_token %}
+                    <input type="hidden" name="op_id" value="{{ op.op_id }}">
+                    {% if op.status == "conflict" %}
+                        <button type="submit"
+                                name="decision"
+                                value="apply"
+                                class="btn btn-primary">{% trans "Save anyway" %}</button>
+                    {% endif %}
+                    <button type="submit"
+                            name="decision"
+                            value="discard"
+                            class="btn ly-quick-btn">{% trans "Discard" %}</button>
+                </form>
+            </section>
+        {% empty %}
+            <div class="ly-surface ly-empty">{% trans "Nothing to review." %}</div>
+        {% endfor %}
+    </div>
+{% endblock %}

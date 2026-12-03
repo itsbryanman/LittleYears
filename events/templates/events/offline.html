@@ -1,0 +1,31 @@
+{% load i18n static %}
+<!DOCTYPE html>
+<html lang="{{ LANGUAGE_CODE|default:'en' }}" data-bs-theme="light">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>{% trans "Offline" %} | LittleYears</title>
+        <script>
+            if (window.matchMedia("(prefers-color-scheme: dark)").matches) {
+                document.documentElement.setAttribute("data-bs-theme", "dark");
+            }
+        </script>
+        <link rel="stylesheet" href="{% static 'babybuddy/css/app.css' %}" />
+    </head>
+    <body>
+        <main class="ly-page p-3">
+            <h1 class="h3 mt-3">{% trans "You're offline" %}</h1>
+            <p>{% trans "This page needs a connection. Anything you logged on this device while offline is kept here and sent when you reconnect." %}</p>
+            <div data-ly-offline-quick hidden>
+                <h2 class="ly-section-title">{% trans "Log while offline" %}</h2>
+                <div data-ly-offline-children class="mb-3"></div>
+            </div>
+            <p class="ly-sync-status" data-ly-sync-status></p>
+            <button type="button"
+                    class="btn btn-primary"
+                    onclick="window.location.href='{% url 'dashboard:today' %}'">{% trans "Try again" %}</button>
+        </main>
+        <script src="{% static 'babybuddy/js/vendor.js' %}"></script>
+        <script src="{% static 'babybuddy/js/app.js' %}"></script>
+    </body>
+</html>

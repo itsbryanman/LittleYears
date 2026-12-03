@@ -302,6 +302,7 @@ class Today(LoginRequiredMixin, TemplateView):
                 "label": QUICK_ACTIONS[name][0],
                 "icon": QUICK_ACTIONS[name][1],
                 "category": QUICK_ACTIONS[name][2],
+                "timer_name": TIMER_NAMES.get(name, ""),
             }
             for name in (prefs.quick_log or DEFAULT_QUICK)
             if name in QUICK_ACTIONS and user.has_perm(QUICK_ACTIONS[name][3])
@@ -322,6 +323,9 @@ class Today(LoginRequiredMixin, TemplateView):
             {
                 "child": child,
                 "children": self.children,
+                "offline_children": [
+                    {"id": c.pk, "name": c.first_name} for c in self.children
+                ],
                 "age": age_label(child.birth_date),
                 "greeting": greeting(),
                 "stats": stats,

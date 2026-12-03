@@ -8,7 +8,12 @@ from api.permissions import BabyBuddyDjangoModelPermissions
 from api.v2 import Pagination
 from core.models import Child
 from family.api import ScopedRelatedField
-from family.scope import scope_queryset
+from trackers.access import (
+    merge_hidden_children,
+    visible_child_ids,
+    visible_definitions,
+    visible_entries,
+)
 from trackers import schema as tracker_schema
 from trackers.models import TrackerDefinition, TrackerEntry
 
@@ -37,6 +42,14 @@ class DefinitionSerializer(serializers.ModelSerializer):
         )
         read_only_fields = ("slug",)
 
+    def to_representation(self, instance):
+        data = super().to_representation(instance)
+        request = self.context.get("request")
+        if request is not None:
+            # Never reveal children outside the requester's scope.
+            data["children"] = visible_child_ids(request.user, instance)
+        return data
+
     def get_revision(self, obj):
         current = obj.current
         if current is None:
@@ -64,6 +77,10 @@ class DefinitionSerializer(serializers.ModelSerializer):
             if self.instance is None:
                 definition = self.save(created_by=user)
             else:
+                if "children" in self.validated_data:
+                    self.validated_data["children"] = merge_hidden_children(
+                        user, self.instance, self.validated_data["children"]
+                    )
                 definition = self.save()
             if fields is not None:
                 definition.add_revision(fields, user=user)
@@ -78,8 +95,6 @@ class DefinitionViewSet(viewsets.ModelViewSet):
     queryset = TrackerDefinition.objects.all()
 
     def get_queryset(self):
-        from trackers.views import visible_definitions
-
         return visible_definitions(self.request.user).prefetch_related("children")
 
     def perform_create(self, serializer):
@@ -106,6 +121,16 @@ class EntrySerializer(serializers.ModelSerializer):
     definition = serializers.SlugRelatedField(
         slug_field="slug", queryset=TrackerDefinition.objects.filter(archived=False)
     )
+
+    def get_fields(self):
+        fields = super().get_fields()
+        request = self.context.get("request")
+        if request is not None:
+            fields["definition"].queryset = visible_definitions(
+                request.user, TrackerDefinition.objects.filter(archived=False)
+            )
+        return fields
+
     child = ScopedRelatedField(queryset=Child.objects.all())
     revision = serializers.IntegerField(source="revision.number", read_only=True)
 
@@ -188,9 +213,9 @@ class EntryViewSet(viewsets.ModelViewSet):
     queryset = TrackerEntry.objects.all()
 
     def get_queryset(self):
-        qs = scope_queryset(
-            TrackerEntry.objects.select_related("definition", "revision"),
+        qs = visible_entries(
             self.request.user,
+            TrackerEntry.objects.select_related("definition", "revision"),
         ).order_by("-time", "id")
         params = self.request.query_params
         if params.get("definition"):

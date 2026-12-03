@@ -21,7 +21,17 @@ class FamilyConfig(AppConfig):
     def ready(self):
         from django.contrib.auth import get_user_model
 
+        from babybuddy import navigation
         from family.roles import sync_groups
+
+        navigation.register(
+            "settings",
+            _("Settings"),
+            "user",
+            "family:settings",
+            90,
+            prefixes=("/household/",),
+        )
 
         # No sender filter: permissions of apps listed later only exist once
         # their own post_migrate has run (see core.apps for the same pattern).

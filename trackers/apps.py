@@ -32,6 +32,15 @@ class TrackersConfig(AppConfig):
             "trackers.view_trackerdefinition",
             "trackers.view_trackerentry",
         )
+        # Health trackers follow Baby Buddy's medication records: caregivers
+        # and read-only users see those, temporary caregivers only with
+        # health access.
+        for group in (
+            roles.caregiver_group_name(),
+            roles.read_only_group_name(),
+            roles.HEALTH_GROUP_NAME,
+        ):
+            roles.grant(group, "trackers.view_health_trackers")
 
         history.register_source(
             tracker_history.history_source,

@@ -7,18 +7,18 @@ from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import gettext as _
 
-from family.scope import scope_queryset
+from trackers.access import visible_definitions, visible_entries
 from trackers.models import TrackerDefinition, TrackerEntry
 
 
 def history_source(day_start, child, user):
     if not user.has_perm("trackers.view_trackerentry"):
         return []
-    entries = scope_queryset(
+    entries = visible_entries(
+        user,
         TrackerEntry.objects.filter(
             time__gte=day_start, time__lt=day_start + datetime.timedelta(days=1)
         ).select_related("definition", "revision", "child"),
-        user,
     )
     if child is not None:
         entries = entries.filter(child=child)
@@ -42,8 +42,6 @@ def history_source(day_start, child, user):
 def history_categories(user):
     if not user.has_perm("trackers.view_trackerentry"):
         return []
-    from trackers.views import visible_definitions
-
     return [
         ("tracker:" + d.slug, d.name)
         for d in visible_definitions(user).order_by("name")
@@ -54,8 +52,6 @@ def today_panel(request, child):
     user = request.user
     if not user.has_perm("trackers.add_trackerentry"):
         return None
-    from trackers.views import visible_definitions
-
     definitions = [
         d
         for d in visible_definitions(user).filter(quick_log=True, archived=False)

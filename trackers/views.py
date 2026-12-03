@@ -14,28 +14,22 @@ from django.views import View
 
 from babybuddy.mixins import PermissionRequiredMixin
 from family import uploads
-from family.scope import can_view_media, child_ids, scope_queryset, visible_children
+from family.scope import can_view_media, visible_children
 from trackers import charts
+from trackers.access import (
+    merge_hidden_children,
+    visible_definitions,
+    visible_entries,
+)
 from trackers.forms import DefinitionForm, EntryForm, FieldFormSet, initial_fields
 from trackers.models import TrackerDefinition, TrackerEntry
-
-
-def visible_definitions(user):
-    """Trackers that apply to at least one child the user can see."""
-    definitions = TrackerDefinition.objects.all()
-    ids = child_ids(user)
-    if ids is not None:
-        definitions = definitions.filter(
-            Q(children__isnull=True) | Q(children__in=ids)
-        ).distinct()
-    return definitions
 
 
 class TrackerList(PermissionRequiredMixin, View):
     permission_required = ("trackers.view_trackerdefinition",)
 
     def get(self, request):
-        entries = scope_queryset(TrackerEntry.objects.all(), request.user)
+        entries = visible_entries(request.user)
         counts = dict(
             entries.values_list("definition").annotate(n=Count("id")).order_by()
         )
@@ -97,11 +91,20 @@ class TrackerEdit(PermissionRequiredMixin, View):
         if form.is_valid() and formset.is_valid():
             try:
                 with transaction.atomic():
+                    # Captured before saving: the form only offers visible
+                    # children and would otherwise drop the rest.
+                    hidden = (
+                        merge_hidden_children(request.user, definition, [])
+                        if definition is not None
+                        else []
+                    )
                     saved = form.save(commit=False)
                     if definition is None:
                         saved.created_by = request.user
                     saved.save()
                     form.save_m2m()
+                    if hidden:
+                        saved.children.add(*hidden)
                     saved.add_revision(formset.schema(), user=request.user)
             except ValidationError as error:
                 form.add_error(None, error)
@@ -122,9 +125,9 @@ class TrackerDetail(PermissionRequiredMixin, View):
 
     def get(self, request, slug):
         definition = get_object_or_404(visible_definitions(request.user), slug=slug)
-        entries = scope_queryset(
-            definition.entries.select_related("child", "revision", "created_by"),
+        entries = visible_entries(
             request.user,
+            definition.entries.select_related("child", "revision", "created_by"),
         )
         children = visible_children(request.user)
         child = None
@@ -164,7 +167,9 @@ class EntryEdit(PermissionRequiredMixin, View):
         user = self.request.user
         if "pk" in self.kwargs:
             entry = get_object_or_404(
-                scope_queryset(TrackerEntry.objects.select_related("definition"), user),
+                visible_entries(
+                    user, TrackerEntry.objects.select_related("definition")
+                ),
                 pk=self.kwargs["pk"],
             )
             return entry.definition, entry.revision, entry
@@ -241,8 +246,8 @@ class EntryDelete(PermissionRequiredMixin, View):
 
     def get_entry(self, pk):
         return get_object_or_404(
-            scope_queryset(
-                TrackerEntry.objects.select_related("definition"), self.request.user
+            visible_entries(
+                self.request.user, TrackerEntry.objects.select_related("definition")
             ),
             pk=pk,
         )
@@ -265,9 +270,7 @@ class EntryAttachment(PermissionRequiredMixin, View):
     permission_required = ("trackers.view_trackerentry",)
 
     def get(self, request, pk):
-        entry = get_object_or_404(
-            scope_queryset(TrackerEntry.objects.all(), request.user), pk=pk
-        )
+        entry = get_object_or_404(visible_entries(request.user), pk=pk)
         if not entry.attachment or not can_view_media(request.user):
             raise Http404
         try:

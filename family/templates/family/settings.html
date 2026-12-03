@@ -1,0 +1,98 @@
+{% extends "babybuddy/page.html" %}
+{% load i18n widget_tweaks %}
+{% block title %}
+    {% trans "Settings" %}
+{% endblock %}
+{% block breadcrumbs %}
+    <li class="breadcrumb-item active" aria-current="page">{% trans "Settings" %}</li>
+{% endblock %}
+{% block content %}
+    <div class="ly-page">
+        <h1 class="h3 mb-3">{% trans "Settings" %}</h1>
+        <div class="row g-3">
+            <div class="col-lg-7">
+                <section class="ly-surface p-3 mb-3" aria-labelledby="s-prefs">
+                    <h2 class="h5" id="s-prefs">{% trans "Appearance and Today" %}</h2>
+                    <form method="post">
+                        {% csrf_token %}
+                        <fieldset class="mb-3">
+                            <legend class="form-label fs-6">{{ form.theme.label }}</legend>
+                            {% for radio in form.theme %}
+                                <div class="form-check">
+                                    {{ radio.tag }}
+                                    <label class="form-check-label"
+                                           for="{{ radio.id_for_label }}">{{ radio.choice_label }}</label>
+                                </div>
+                            {% endfor %}
+                        </fieldset>
+                        <fieldset class="mb-3">
+                            <legend class="form-label fs-6">{{ form.quick_log.label }}</legend>
+                            {% for box in form.quick_log %}
+                                <div class="form-check">
+                                    {{ box.tag }}
+                                    <label class="form-check-label"
+                                           for="{{ box.id_for_label }}">{{ box.choice_label }}</label>
+                                </div>
+                            {% endfor %}
+                        </fieldset>
+                        <button type="submit" class="btn btn-primary">{% trans "Save" %}</button>
+                    </form>
+                </section>
+                <section class="ly-surface p-3 mb-3" aria-labelledby="s-device">
+                    <h2 class="h5" id="s-device">{% trans "This device" %}</h2>
+                    <div class="form-check form-switch">
+                        <input class="form-check-input"
+                               type="checkbox"
+                               role="switch"
+                               id="ly-offline-toggle"
+                               data-ly-offline-toggle>
+                        <label class="form-check-label"
+                               for="ly-offline-toggle">{% trans "Keep quick log entries on this device when offline" %}</label>
+                    </div>
+                    <p class="small text-body-secondary mt-2 mb-1">
+                        {% blocktrans trimmed %}
+                            Only turn this on for a device you trust. Unsynced entries and the
+                            first names of your children are stored on the device until they
+                            sync or you sign out. Device storage is not encrypted by
+                            LittleYears, and revoking access cannot erase data from a device
+                            that is offline.
+                        {% endblocktrans %}
+                    </p>
+                    <p class="small text-warning-emphasis" data-ly-offline-warning hidden></p>
+                    <p class="ly-sync-status mb-0" data-ly-sync-status hidden></p>
+                    <a class="small" href="{% url 'events:review' %}">{% trans "Review offline changes" %}</a>
+                </section>
+            </div>
+            <div class="col-lg-5">
+                <nav class="list-group mb-3" aria-label="{% trans 'Account' %}">
+                    <a class="list-group-item list-group-item-action"
+                       href="{% url 'babybuddy:user-settings' %}">{% trans "Profile, language and time zone" %}</a>
+                    <a class="list-group-item list-group-item-action"
+                       href="{% url 'babybuddy:user-password' %}">{% trans "Password" %}</a>
+                    <a class="list-group-item list-group-item-action"
+                       href="{% url 'babybuddy:user-add-device' %}">{% trans "API key and devices" %}</a>
+                </nav>
+                {% if request.user.is_staff %}
+                    <nav class="list-group mb-3" aria-label="{% trans 'Household' %}">
+                        <a class="list-group-item list-group-item-action"
+                           href="{% url 'family:household' %}">{% trans "Household and invitations" %}</a>
+                        <a class="list-group-item list-group-item-action"
+                           href="{% url 'babybuddy:site_settings' %}">{% trans "Site settings" %}</a>
+                        <a class="list-group-item list-group-item-action"
+                           href="{% url 'babybuddy:user-list' %}">{% trans "Users" %}</a>
+                    </nav>
+                {% endif %}
+                {% if perms.trackers.view_trackerdefinition %}
+                    <nav class="list-group mb-3" aria-label="{% trans 'Tracking' %}">
+                        <a class="list-group-item list-group-item-action"
+                           href="{% url 'trackers:list' %}">{% trans "Custom trackers" %}</a>
+                    </nav>
+                {% endif %}
+                <nav class="list-group" aria-label="{% trans 'About' %}">
+                    <a class="list-group-item list-group-item-action"
+                       href="{% url 'babybuddy:about' %}">{% trans "About LittleYears" %}</a>
+                </nav>
+            </div>
+        </div>
+    </div>
+{% endblock %}

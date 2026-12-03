@@ -82,6 +82,9 @@ class TrackerDefinition(models.Model):
     class Meta:
         default_permissions = ("view", "add", "change", "delete")
         ordering = ["name"]
+        permissions = [
+            ("view_health_trackers", _("Can see trackers in the Health category")),
+        ]
         verbose_name = _("Tracker")
         verbose_name_plural = _("Trackers")
 

@@ -460,3 +460,150 @@ class PortableTestCase(TrackerFixture, TestCase):
         self.assertFalse(TrackerEntry.objects.exists())
         with self.assertRaises(ValidationError):
             portable.import_data({"format": "other"})
+
+
+class HealthTrackerTestCase(TrackerFixture, TestCase):
+    def setUp(self):
+        from family import services
+
+        self.symptoms = TrackerDefinition.objects.create(
+            name="Reflux", category="health", quick_log=True
+        )
+        self.symptoms.add_revision([{"label": "Severity", "type": "rating"}])
+        self.entry = TrackerEntry.objects.create(
+            definition=self.symptoms,
+            revision=self.symptoms.current,
+            child=self.alex,
+            values={"severity": 3},
+        )
+        _inv, token = services.create_invitation(
+            self.owner,
+            "sitter",
+            "temporary",
+            [self.alex],
+            timezone.now() + datetime.timedelta(days=1),
+        )
+        self.sitter = services.redeem(token, "sitter", "a-long-password-123")
+        _inv, token = services.create_invitation(
+            self.owner,
+            "nurse",
+            "temporary",
+            [self.alex],
+            timezone.now() + datetime.timedelta(days=1),
+            can_view_health=True,
+        )
+        self.nurse = services.redeem(token, "nurse", "a-long-password-123")
+
+    def test_temporary_caregiver_cannot_see_health_trackers(self):
+        self.client.force_login(self.sitter)
+        page = self.client.get(reverse("trackers:list"))
+        self.assertNotIn(self.symptoms, page.context["definitions"])
+        self.assertIn(self.reading, page.context["definitions"])
+        self.assertEqual(
+            self.client.get(reverse("trackers:detail", args=["reflux"])).status_code,
+            404,
+        )
+        self.assertEqual(
+            self.client.get(reverse("trackers:entry-add", args=["reflux"])).status_code,
+            404,
+        )
+        self.assertEqual(
+            self.client.get(
+                reverse("trackers:entry-update", args=[self.entry.pk])
+            ).status_code,
+            404,
+        )
+        history = self.client.get(reverse("dashboard:history"))
+        self.assertFalse(
+            [
+                e
+                for e in history.context["events"]
+                if e["model_name"] == "tracker:reflux"
+            ]
+        )
+        today = self.client.get(reverse("dashboard:today"))
+        self.assertNotContains(today, reverse("trackers:entry-add", args=["reflux"]))
+        api = APIClient()
+        api.force_authenticate(self.sitter)
+        self.assertEqual(
+            api.get("/api/v2/tracker-definitions/reflux/").status_code, 404
+        )
+        self.assertEqual(api.get("/api/v2/tracker-entries/").json()["count"], 0)
+        response = api.post(
+            "/api/v2/tracker-entries/",
+            {"definition": "reflux", "child": self.alex.pk, "values": {"severity": 1}},
+            format="json",
+        )
+        self.assertEqual(response.status_code, 400)
+        pulled = api.get("/api/v2/sync/pull/?cursor=0").json()
+        self.assertNotIn(
+            str(self.entry.pk), [c["object_id"] for c in pulled["changes"]]
+        )
+
+    def test_health_access_grants_health_trackers(self):
+        self.client.force_login(self.nurse)
+        self.assertEqual(
+            self.client.get(reverse("trackers:detail", args=["reflux"])).status_code,
+            200,
+        )
+        self.client.force_login(self.caregiver)
+        self.assertEqual(
+            self.client.get(reverse("trackers:detail", args=["reflux"])).status_code,
+            200,
+        )
+
+
+class DefinitionChildrenScopeTestCase(TrackerFixture, TestCase):
+    def setUp(self):
+        from django.contrib.auth.models import Permission
+
+        self.reading.children.set([self.alex, self.bo])
+        self.caregiver.user_permissions.add(
+            Permission.objects.get(codename="change_trackerdefinition")
+        )
+
+    def test_api_hides_and_preserves_other_children(self):
+        api = APIClient()
+        api.force_authenticate(self.caregiver)
+        data = api.get("/api/v2/tracker-definitions/reading/").json()
+        self.assertEqual(data["children"], [self.alex.pk])
+        response = api.patch(
+            "/api/v2/tracker-definitions/reading/",
+            {"children": [self.alex.pk]},
+            format="json",
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            set(self.reading.children.values_list("pk", flat=True)),
+            {self.alex.pk, self.bo.pk},
+        )
+
+    def test_web_edit_preserves_other_children(self):
+        self.client.force_login(self.caregiver)
+        url = reverse("trackers:edit", args=["reading"])
+        page = self.client.get(url)
+        formset = page.context["formset"]
+        data = {
+            "name": "Reading",
+            "category": "other",
+            "icon": "note",
+            "children": [self.alex.pk],
+            "fields-TOTAL_FORMS": str(formset.total_form_count()),
+            "fields-INITIAL_FORMS": "0",
+            "fields-MIN_NUM_FORMS": "0",
+            "fields-MAX_NUM_FORMS": "30",
+        }
+        for i, initial in enumerate(formset.initial):
+            for key, value in initial.items():
+                if value not in (None, False, ""):
+                    data["fields-{}-{}".format(i, key)] = value
+        response = self.client.post(url, data)
+        self.assertEqual(
+            response.status_code,
+            302,
+            getattr(response, "context", {}) and response.context["form"].errors,
+        )
+        self.assertEqual(
+            set(self.reading.children.values_list("pk", flat=True)),
+            {self.alex.pk, self.bo.pk},
+        )
