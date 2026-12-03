@@ -41,6 +41,7 @@ INSTALLED_APPS = [
     "reports",
     "webhooks.apps.WebhooksConfig",
     "events.apps.EventsConfig",
+    "family.apps.FamilyConfig",
     "axes",
     "django_filters",
     "rest_framework",
@@ -71,6 +72,7 @@ MIDDLEWARE = [
     "django.contrib.sessions.middleware.SessionMiddleware",
     "babybuddy.middleware.RollingSessionMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
+    "events.context.ActorMiddleware",
     "babybuddy.middleware.UserTimezoneMiddleware",
     "django.middleware.locale.LocaleMiddleware",
     "babybuddy.middleware.UserLanguageMiddleware",
@@ -363,6 +365,7 @@ REST_FRAMEWORK = {
         "api.authentication.TokenAuthentication",
     ],
     "DEFAULT_FILTER_BACKENDS": [
+        "family.api.ChildScopeFilterBackend",
         "api.filter_backends.FilterBackend",
         "rest_framework.filters.OrderingFilter",
     ],

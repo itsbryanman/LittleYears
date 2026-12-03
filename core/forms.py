@@ -100,7 +100,19 @@ class CoreModelForm(forms.ModelForm):
         self.timer_id = kwargs.get("timer", None)
         kwargs = set_initial_values(kwargs, type(self))
         super(CoreModelForm, self).__init__(*args, **kwargs)
+        self.limit_children()
         self.add_timer_field()
+
+    def limit_children(self):
+        """Offer only the children the user may see."""
+        field = self.fields.get("child")
+        if field is None or self.user is None or not hasattr(field, "queryset"):
+            return
+        from family.scope import visible_children
+
+        field.queryset = field.queryset.filter(
+            pk__in=visible_children(self.user).values("pk")
+        )
 
     def add_timer_field(self):
         """

@@ -1,0 +1,22 @@
+{% extends "babybuddy/page.html" %}
+{% load i18n %}
+{% block title %}
+    {% trans "Invite someone" %}
+{% endblock %}
+{% block breadcrumbs %}
+    <li class="breadcrumb-item">
+        <a href="{% url 'family:household' %}">{% trans "Household" %}</a>
+    </li>
+    <li class="breadcrumb-item active" aria-current="page">{% trans "Invite" %}</li>
+{% endblock %}
+{% block content %}
+    <h1 class="h3">{% trans "Invite someone" %}</h1>
+    <p class="text-body-secondary">
+        {% blocktrans trimmed %}
+            The link can be used once to create an account limited to the
+            children you choose. It contains no names or details about your
+            family. You can revoke access at any time.
+        {% endblocktrans %}
+    </p>
+    {% include "babybuddy/form.html" %}
+{% endblock %}

@@ -14,9 +14,12 @@ def timer_nav(context):
     :param context: Django's context data.
     :returns: a dictionary with timers data.
     """
+    from family.scope import scope_queryset, visible_children
+
     request = context["request"] or None
-    timers = Timer.objects.filter()
-    children = Child.objects.all()
+    user = getattr(request, "user", None)
+    timers = scope_queryset(Timer.objects.filter(), user)
+    children = visible_children(user)
     perms = context["perms"] or None
     # The 'next' parameter is currently not used.
     return {
@@ -29,7 +32,10 @@ def timer_nav(context):
 
 @register.inclusion_tag("core/quick_timer_nav.html", takes_context=True)
 def quick_timer_nav(context):
-    children = Child.objects.all()
+    from family.scope import visible_children
+
+    request = context.get("request")
+    children = visible_children(getattr(request, "user", None))
     perms = context["perms"] or None
     return {"children": children, "perms": perms}
 

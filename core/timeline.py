@@ -35,20 +35,32 @@ def get_objects(date, child=None, user=None):
     def permitted(model_name):
         return user is None or user.has_perm(f"core.view_{model_name}")
 
-    if permitted("diaperchange"):
-        _add_diaper_changes(min_date, max_date, events, child)
-    if permitted("feeding"):
-        _add_feedings(min_date, max_date, events, child)
-    if permitted("medication"):
-        _add_medication(min_date, max_date, events, child)
-    if permitted("sleep"):
-        _add_sleeps(min_date, max_date, events, child)
-    if permitted("tummytime"):
-        _add_tummy_times(min_date, max_date, events, child)
-    if permitted("note"):
-        _add_notes(min_date, max_date, events, child)
-    if permitted("temperature"):
-        _add_temperature_measurements(min_date, max_date, events, child)
+    # A user limited to some children gets the timeline of each of those
+    # children instead of the unfiltered one.
+    children = [child]
+    if user is not None:
+        from family.scope import can_access_child, is_scoped, visible_children
+
+        if child is not None and not can_access_child(user, child):
+            return []
+        if child is None and is_scoped(user):
+            children = list(visible_children(user))
+
+    for each in children:
+        if permitted("diaperchange"):
+            _add_diaper_changes(min_date, max_date, events, each)
+        if permitted("feeding"):
+            _add_feedings(min_date, max_date, events, each)
+        if permitted("medication"):
+            _add_medication(min_date, max_date, events, each)
+        if permitted("sleep"):
+            _add_sleeps(min_date, max_date, events, each)
+        if permitted("tummytime"):
+            _add_tummy_times(min_date, max_date, events, each)
+        if permitted("note"):
+            _add_notes(min_date, max_date, events, each)
+        if permitted("temperature"):
+            _add_temperature_measurements(min_date, max_date, events, each)
 
     # At equal timestamps, an activity ending there sorts before an
     # instantaneous event there, which sorts before an activity starting

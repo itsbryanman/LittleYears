@@ -1,0 +1,46 @@
+{% extends "babybuddy/page.html" %}
+{% load i18n %}
+{% block title %}
+    {% trans "Access log" %}
+{% endblock %}
+{% block breadcrumbs %}
+    <li class="breadcrumb-item">
+        <a href="{% url 'family:household' %}">{% trans "Household" %}</a>
+    </li>
+    <li class="breadcrumb-item active" aria-current="page">{% trans "Access log" %}</li>
+{% endblock %}
+{% block content %}
+    <h1 class="h3">{% trans "Access log" %}</h1>
+    <p class="text-body-secondary">
+        {% trans "Invitations, access changes, exports and reports. Kept until you delete them from the database admin." %}
+    </p>
+    <div class="table-responsive">
+        <table class="table table-sm">
+            <thead>
+                <tr>
+                    <th scope="col">{% trans "When" %}</th>
+                    <th scope="col">{% trans "Who" %}</th>
+                    <th scope="col">{% trans "Action" %}</th>
+                    <th scope="col">{% trans "Target" %}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for record in object_list %}
+                    <tr>
+                        <td>{{ record.created|date:"SHORT_DATETIME_FORMAT" }}</td>
+                        <td>{{ record.actor_name|default:"—" }}</td>
+                        <td>
+                            <code>{{ record.action }}</code>
+                        </td>
+                        <td class="text-break">{{ record.target }}</td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="4" class="text-body-secondary">{% trans "Nothing recorded yet." %}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% include "babybuddy/paginator.html" %}
+{% endblock %}

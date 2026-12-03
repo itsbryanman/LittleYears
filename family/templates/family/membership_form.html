@@ -1,0 +1,21 @@
+{% extends "babybuddy/page.html" %}
+{% load i18n %}
+{% block title %}
+    {% trans "Edit access" %}
+{% endblock %}
+{% block breadcrumbs %}
+    <li class="breadcrumb-item">
+        <a href="{% url 'family:household' %}">{% trans "Household" %}</a>
+    </li>
+    <li class="breadcrumb-item active" aria-current="page">{{ membership.user.username }}</li>
+{% endblock %}
+{% block content %}
+    <h1 class="h3">{% blocktrans with name=membership.user.username %}Access for {{ name }}{% endblocktrans %}</h1>
+    <p class="text-body-secondary">
+        {% blocktrans trimmed %}
+            What kinds of records this person can add or change is set by their
+            groups on the user page. Here you choose which children they can see.
+        {% endblocktrans %}
+    </p>
+    {% include "babybuddy/form.html" %}
+{% endblock %}

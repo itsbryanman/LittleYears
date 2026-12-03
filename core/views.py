@@ -1,10 +1,11 @@
 # -*- coding: utf-8 -*-
 from django.contrib import messages
 from django.contrib.messages.views import SuccessMessageMixin
+from django.shortcuts import get_object_or_404
 from django.db.models import Count
 from django.db.models.functions import Lower
 from django.forms import Form, ValidationError
-from django.http import HttpResponseRedirect
+from django.http import Http404, HttpResponseRedirect
 from django.urls import reverse, reverse_lazy
 from django.utils import timezone
 from django.utils.translation import gettext as _
@@ -15,6 +16,7 @@ from django.views.generic.edit import CreateView, UpdateView, DeleteView, FormVi
 from babybuddy.mixins import LoginRequiredMixin, PermissionRequiredMixin
 from babybuddy.views import BabyBuddyFilterView, BabyBuddyPaginatedView
 from core import filters, forms, models, timeline
+from family.scope import ChildScopedQuerysetMixin, scope_queryset, visible_children
 
 
 def _prepare_timeline_context_data(context, date, child=None, user=None):
@@ -74,7 +76,11 @@ class CoreAddView(
 
 
 class CoreUpdateView(
-    CoreFormMixin, PermissionRequiredMixin, SuccessMessageMixin, UpdateView
+    CoreFormMixin,
+    PermissionRequiredMixin,
+    ChildScopedQuerysetMixin,
+    SuccessMessageMixin,
+    UpdateView,
 ):
     def get_success_message(self, cleaned_data):
         cleaned_data["model"] = self.model._meta.verbose_name.title()
@@ -85,7 +91,9 @@ class CoreUpdateView(
         return self.success_message % cleaned_data
 
 
-class CoreDeleteView(PermissionRequiredMixin, SuccessMessageMixin, DeleteView):
+class CoreDeleteView(
+    PermissionRequiredMixin, ChildScopedQuerysetMixin, SuccessMessageMixin, DeleteView
+):
     def get_success_message(self, cleaned_data):
         return _("%(model)s entry deleted.") % {
             "model": self.model._meta.verbose_name.title()
@@ -134,7 +142,7 @@ class ChildAdd(CoreAddView):
     success_message = _("%(first_name)s %(last_name)s added!")
 
 
-class ChildDetail(PermissionRequiredMixin, DetailView):
+class ChildDetail(PermissionRequiredMixin, ChildScopedQuerysetMixin, DetailView):
     model = models.Child
     permission_required = ("core.view_child",)
 
@@ -500,10 +508,10 @@ class Timeline(LoginRequiredMixin, TemplateView):
 
     # Show the overall timeline or a child timeline if one Child instance.
     def get(self, request, *args, **kwargs):
-        children = models.Child.objects.count()
-        if children == 1:
+        children = visible_children(request.user)
+        if children.count() == 1:
             return HttpResponseRedirect(
-                reverse("core:child", args={models.Child.objects.first().slug})
+                reverse("core:child", args={children.first().slug})
             )
         return super(Timeline, self).get(request, *args, **kwargs)
 
@@ -521,7 +529,7 @@ class TimerList(PermissionRequiredMixin, BabyBuddyPaginatedView, BabyBuddyFilter
     filterset_fields = ("user",)
 
 
-class TimerDetail(PermissionRequiredMixin, DetailView):
+class TimerDetail(PermissionRequiredMixin, ChildScopedQuerysetMixin, DetailView):
     model = models.Timer
     permission_required = ("core.view_timer",)
 
@@ -564,12 +572,16 @@ class TimerAddQuick(PermissionRequiredMixin, RedirectView):
         instance = models.Timer.objects.create(user=request.user)
         # Find child from child pk in POST
         child_id = request.POST.get("child", False)
-        child = models.Child.objects.get(pk=child_id) if child_id else None
+        children = visible_children(request.user)
+        child = children.filter(pk=child_id).first() if child_id else None
+        if child_id and child is None:
+            instance.delete()
+            raise Http404
         if child:
             instance.child = child
         # Add child relationship if there is only Child instance.
-        elif models.Child.count() == 1:
-            instance.child = models.Child.objects.first()
+        elif children.count() == 1:
+            instance.child = children.first()
         instance.save()
         self.url = request.GET.get(
             "next", reverse("core:timer-detail", args={instance.id})
@@ -582,7 +594,9 @@ class TimerRestart(PermissionRequiredMixin, RedirectView):
     permission_required = ("core.change_timer",)
 
     def post(self, request, *args, **kwargs):
-        instance = models.Timer.objects.get(id=kwargs["pk"])
+        instance = get_object_or_404(
+            scope_queryset(models.Timer.objects.all(), request.user), id=kwargs["pk"]
+        )
         instance.restart()
         messages.success(request, "{} restarted.".format(instance))
         return super(TimerRestart, self).get(request, *args, **kwargs)

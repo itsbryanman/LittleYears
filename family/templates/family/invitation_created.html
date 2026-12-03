@@ -1,0 +1,36 @@
+{% extends "babybuddy/page.html" %}
+{% load i18n qr_code %}
+{% block title %}
+    {% trans "Invitation ready" %}
+{% endblock %}
+{% block breadcrumbs %}
+    <li class="breadcrumb-item">
+        <a href="{% url 'family:household' %}">{% trans "Household" %}</a>
+    </li>
+    <li class="breadcrumb-item active" aria-current="page">{% trans "Invitation ready" %}</li>
+{% endblock %}
+{% block content %}
+    <h1 class="h3">{% trans "Invitation ready" %}</h1>
+    <p>
+        {% blocktrans trimmed with label=invitation.label until=invitation.expires_at|date:"SHORT_DATETIME_FORMAT" %}
+            Share this link with {{ label }}. It works once, until {{ until }}.
+            This is the only time it is shown.
+        {% endblocktrans %}
+    </p>
+    <div class="row g-4 align-items-start">
+        <div class="col-md-7">
+            <label class="form-label" for="invitation-link">{% trans "Invitation link" %}</label>
+            <input id="invitation-link"
+                   class="form-control font-monospace"
+                   type="text"
+                   readonly
+                   value="{{ link }}">
+        </div>
+        <div class="col-md-5">
+            <div class="ly-qr p-3 rounded border d-inline-block bg-white"
+                 aria-label="{% trans 'QR code of the invitation link' %}"
+                 role="img">{% qr_from_text link size="s" %}</div>
+        </div>
+    </div>
+    <a class="btn btn-primary mt-4" href="{% url 'family:household' %}">{% trans "Done" %}</a>
+{% endblock %}

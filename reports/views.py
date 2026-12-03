@@ -3,11 +3,14 @@ from django.views.generic.detail import DetailView
 
 from babybuddy.mixins import PermissionRequiredMixin
 from core import models
+from family.scope import ChildScopedQuerysetMixin
 
 from . import graphs
 
 
-class BMIChangeChildReport(PermissionRequiredMixin, DetailView):
+class BMIChangeChildReport(
+    PermissionRequiredMixin, ChildScopedQuerysetMixin, DetailView
+):
     """
     Graph of BMI change over time.
     """
@@ -28,7 +31,7 @@ class BMIChangeChildReport(PermissionRequiredMixin, DetailView):
         return context
 
 
-class ChildReportList(PermissionRequiredMixin, DetailView):
+class ChildReportList(PermissionRequiredMixin, ChildScopedQuerysetMixin, DetailView):
     """
     Listing of available reports for a child.
     """
@@ -38,7 +41,9 @@ class ChildReportList(PermissionRequiredMixin, DetailView):
     template_name = "reports/report_list.html"
 
 
-class DiaperChangeAmounts(PermissionRequiredMixin, DetailView):
+class DiaperChangeAmounts(
+    PermissionRequiredMixin, ChildScopedQuerysetMixin, DetailView
+):
     """
     Graph of diaper "amounts" - measurements of urine output.
     """
@@ -59,7 +64,9 @@ class DiaperChangeAmounts(PermissionRequiredMixin, DetailView):
         return context
 
 
-class DiaperChangeLifetimesChildReport(PermissionRequiredMixin, DetailView):
+class DiaperChangeLifetimesChildReport(
+    PermissionRequiredMixin, ChildScopedQuerysetMixin, DetailView
+):
     """
     Graph of diaper "lifetimes" - time between diaper changes.
     """
@@ -82,7 +89,9 @@ class DiaperChangeLifetimesChildReport(PermissionRequiredMixin, DetailView):
         return context
 
 
-class DiaperChangeTypesChildReport(PermissionRequiredMixin, DetailView):
+class DiaperChangeTypesChildReport(
+    PermissionRequiredMixin, ChildScopedQuerysetMixin, DetailView
+):
     """
     Graph of diaper changes by day and type.
     """
@@ -103,7 +112,9 @@ class DiaperChangeTypesChildReport(PermissionRequiredMixin, DetailView):
         return context
 
 
-class DiaperChangeIntervalsChildReport(PermissionRequiredMixin, DetailView):
+class DiaperChangeIntervalsChildReport(
+    PermissionRequiredMixin, ChildScopedQuerysetMixin, DetailView
+):
     """
     Graph of diaper change intervals.
     """
@@ -126,7 +137,9 @@ class DiaperChangeIntervalsChildReport(PermissionRequiredMixin, DetailView):
         return context
 
 
-class FeedingAmountsChildReport(PermissionRequiredMixin, DetailView):
+class FeedingAmountsChildReport(
+    PermissionRequiredMixin, ChildScopedQuerysetMixin, DetailView
+):
     """
     Graph of daily feeding amounts over time.
     """
@@ -152,7 +165,9 @@ class FeedingAmountsChildReport(PermissionRequiredMixin, DetailView):
         return context
 
 
-class FeedingDurationChildReport(PermissionRequiredMixin, DetailView):
+class FeedingDurationChildReport(
+    PermissionRequiredMixin, ChildScopedQuerysetMixin, DetailView
+):
     """
     Graph of feeding durations over time.
     """
@@ -178,7 +193,9 @@ class FeedingDurationChildReport(PermissionRequiredMixin, DetailView):
         return context
 
 
-class FeedingIntervalsChildReport(PermissionRequiredMixin, DetailView):
+class FeedingIntervalsChildReport(
+    PermissionRequiredMixin, ChildScopedQuerysetMixin, DetailView
+):
     """
     Graph of diaper change intervals.
     """
@@ -199,7 +216,9 @@ class FeedingIntervalsChildReport(PermissionRequiredMixin, DetailView):
         return context
 
 
-class FeedingPatternChildReport(PermissionRequiredMixin, DetailView):
+class FeedingPatternChildReport(
+    PermissionRequiredMixin, ChildScopedQuerysetMixin, DetailView
+):
     """
     Graph of feeding pattern.
     """
@@ -225,7 +244,9 @@ class FeedingPatternChildReport(PermissionRequiredMixin, DetailView):
         return context
 
 
-class HeadCircumferenceChangeChildReport(PermissionRequiredMixin, DetailView):
+class HeadCircumferenceChangeChildReport(
+    PermissionRequiredMixin, ChildScopedQuerysetMixin, DetailView
+):
     """
     Graph of head circumference change over time.
     """
@@ -251,7 +272,9 @@ class HeadCircumferenceChangeChildReport(PermissionRequiredMixin, DetailView):
         return context
 
 
-class HeightChangeChildReport(PermissionRequiredMixin, DetailView):
+class HeightChangeChildReport(
+    PermissionRequiredMixin, ChildScopedQuerysetMixin, DetailView
+):
     """
     Graph of height change over time.
     """
@@ -296,7 +319,7 @@ class HeightChangeChildGirlReport(HeightChangeChildReport):
         )
 
 
-class PumpingAmounts(PermissionRequiredMixin, DetailView):
+class PumpingAmounts(PermissionRequiredMixin, ChildScopedQuerysetMixin, DetailView):
     """
     Graph of pumping milk amounts collected.
     """
@@ -317,7 +340,9 @@ class PumpingAmounts(PermissionRequiredMixin, DetailView):
         return context
 
 
-class SleepPatternChildReport(PermissionRequiredMixin, DetailView):
+class SleepPatternChildReport(
+    PermissionRequiredMixin, ChildScopedQuerysetMixin, DetailView
+):
     """
     Graph of sleep pattern comparing sleep to wake times by day.
     """
@@ -343,7 +368,9 @@ class SleepPatternChildReport(PermissionRequiredMixin, DetailView):
         return context
 
 
-class SleepTotalsChildReport(PermissionRequiredMixin, DetailView):
+class SleepTotalsChildReport(
+    PermissionRequiredMixin, ChildScopedQuerysetMixin, DetailView
+):
     """
     Graph of total sleep by day.
     """
@@ -369,7 +396,9 @@ class SleepTotalsChildReport(PermissionRequiredMixin, DetailView):
         return context
 
 
-class TemperatureChangeChildReport(PermissionRequiredMixin, DetailView):
+class TemperatureChangeChildReport(
+    PermissionRequiredMixin, ChildScopedQuerysetMixin, DetailView
+):
     """
     Graph of temperature change over time.
     """
@@ -390,7 +419,9 @@ class TemperatureChangeChildReport(PermissionRequiredMixin, DetailView):
         return context
 
 
-class TummyTimeDurationChildReport(PermissionRequiredMixin, DetailView):
+class TummyTimeDurationChildReport(
+    PermissionRequiredMixin, ChildScopedQuerysetMixin, DetailView
+):
     """
     Graph of tummy time durations over time.
     """
@@ -416,7 +447,9 @@ class TummyTimeDurationChildReport(PermissionRequiredMixin, DetailView):
         return context
 
 
-class WeightChangeChildReport(PermissionRequiredMixin, DetailView):
+class WeightChangeChildReport(
+    PermissionRequiredMixin, ChildScopedQuerysetMixin, DetailView
+):
     """
     Graph of weight change over time.
     """
@@ -461,7 +494,9 @@ class WeightChangeChildGirlReport(WeightChangeChildReport):
         )
 
 
-class MedicationFrequencyChildReport(PermissionRequiredMixin, DetailView):
+class MedicationFrequencyChildReport(
+    PermissionRequiredMixin, ChildScopedQuerysetMixin, DetailView
+):
     """
     Graph of medication frequency over time.
     """
@@ -482,7 +517,9 @@ class MedicationFrequencyChildReport(PermissionRequiredMixin, DetailView):
         return context
 
 
-class MedicationIntervalsChildReport(PermissionRequiredMixin, DetailView):
+class MedicationIntervalsChildReport(
+    PermissionRequiredMixin, ChildScopedQuerysetMixin, DetailView
+):
     """
     Graph of medication intervals over time.
     """

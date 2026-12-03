@@ -16,6 +16,7 @@ from taggit.serializers import TagListSerializerField, TaggitSerializer
 from core import models
 from babybuddy import models as babybuddy_models
 from webhooks import models as webhooks_models
+from family.api import ScopedRelatedField
 
 
 class CoreModelSerializer(serializers.HyperlinkedModelSerializer):
@@ -24,7 +25,7 @@ class CoreModelSerializer(serializers.HyperlinkedModelSerializer):
     methods during POST operations.
     """
 
-    child = serializers.PrimaryKeyRelatedField(queryset=models.Child.objects.all())
+    child = ScopedRelatedField(queryset=models.Child.objects.all())
 
     def validate(self, attrs):
         # Ensure that all instance data is available for partial updates to
@@ -44,14 +45,14 @@ class CoreModelWithDurationSerializer(CoreModelSerializer):
     Specific serializer base for models with a "start" and "end" field.
     """
 
-    child = serializers.PrimaryKeyRelatedField(
+    child = ScopedRelatedField(
         allow_null=True,
         help_text="Required unless a Timer value is provided.",
         queryset=models.Child.objects.all(),
         required=False,
     )
 
-    timer = serializers.PrimaryKeyRelatedField(
+    timer = ScopedRelatedField(
         allow_null=True,
         help_text="May be used in place of the Start, End, and/or Child values.",
         queryset=models.Timer.objects.all(),
@@ -300,7 +301,7 @@ class TemperatureSerializer(CoreModelSerializer, TaggableSerializer):
 
 
 class TimerSerializer(CoreModelSerializer):
-    child = serializers.PrimaryKeyRelatedField(
+    child = ScopedRelatedField(
         allow_null=True,
         allow_empty=True,
         queryset=models.Child.objects.all(),

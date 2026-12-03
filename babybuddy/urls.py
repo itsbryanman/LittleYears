@@ -56,6 +56,7 @@ urlpatterns = [
     path("", include("core.urls", namespace="core")),
     path("", include("dashboard.urls", namespace="dashboard")),
     path("", include("reports.urls", namespace="reports")),
+    path("", include("family.urls", namespace="family")),
 ]
 
 if settings.DEBUG:  # pragma: no cover

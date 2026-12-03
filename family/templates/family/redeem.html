@@ -1,0 +1,32 @@
+{% extends "registration/base.html" %}
+{% load i18n %}
+{% block title %}
+    {% trans "Join" %}
+{% endblock %}
+{% block content %}
+    {% if invalid %}
+        <h1 class="h4">{% trans "This link can't be used" %}</h1>
+        <p>{% trans "It may have expired, been used already, or been revoked. Ask the person who sent it for a new one." %}</p>
+    {% else %}
+        <h1 class="h4">{% trans "Create your account" %}</h1>
+        <p>{% trans "You've been invited to help with care records. Choose a username and password to continue." %}</p>
+        <form method="post" novalidate>
+            {% csrf_token %}
+            {% for error in form.non_field_errors %}<div class="alert alert-danger">{{ error }}</div>{% endfor %}
+            {% for field in form %}
+                <div class="mb-3">
+                    <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    <input type="{{ field.field.widget.input_type }}"
+                           name="{{ field.html_name }}"
+                           id="{{ field.id_for_label }}"
+                           class="form-control{% if field.errors %} is-invalid{% endif %}"
+                           {% if field.field.widget.attrs.autocomplete %}autocomplete="{{ field.field.widget.attrs.autocomplete }}"{% endif %}
+                           {% if field.name == "username" %}value="{{ field.value|default:'' }}"{% endif %}
+                           required>
+                    {% for error in field.errors %}<div class="invalid-feedback">{{ error }}</div>{% endfor %}
+                </div>
+            {% endfor %}
+            <button type="submit" class="btn btn-primary btn-lg w-100">{% trans "Create account" %}</button>
+        </form>
+    {% endif %}
+{% endblock %}

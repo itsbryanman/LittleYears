@@ -1,0 +1,114 @@
+{% extends "babybuddy/page.html" %}
+{% load i18n %}
+{% block title %}
+    {% trans "Household" %}
+{% endblock %}
+{% block breadcrumbs %}
+    <li class="breadcrumb-item active" aria-current="page">{% trans "Household" %}</li>
+{% endblock %}
+{% block content %}
+    <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+        <h1 class="h3 mb-0 me-auto">{% trans "Household" %}</h1>
+        <a class="btn btn-primary" href="{% url 'family:invitation-add' %}">{% trans "Invite someone" %}</a>
+        <a class="btn btn-outline-secondary" href="{% url 'family:audit-log' %}">{% trans "Access log" %}</a>
+    </div>
+    <h2 class="h5">{% trans "People" %}</h2>
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead>
+                <tr>
+                    <th scope="col">{% trans "User" %}</th>
+                    <th scope="col">{% trans "Role" %}</th>
+                    <th scope="col">{% trans "Children" %}</th>
+                    <th scope="col">{% trans "Photos" %}</th>
+                    <th scope="col">{% trans "Access ends" %}</th>
+                    <th scope="col">
+                        <span class="visually-hidden">{% trans "Actions" %}</span>
+                    </th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for member in members %}
+                    <tr>
+                        <td>
+                            {% firstof member.user.get_full_name member.user.username %}
+                            {% if not member.user.is_active %}
+                                <span class="badge text-bg-secondary">{% trans "Disabled" %}</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ member.get_role_display }}</td>
+                        <td>
+                            {% if member.all_children %}
+                                {% trans "All children" %}
+                            {% else %}
+                                {% for child in member.children.all %}
+                                    {{ child.first_name }}
+                                    {% if not forloop.last %},{% endif %}
+                                {% empty %}
+                                    {% trans "None" %}
+                                {% endfor %}
+                            {% endif %}
+                        </td>
+                        <td>{{ member.can_view_media|yesno:_("Yes,No") }}</td>
+                        <td>
+                            {% if member.user.settings.access_expires %}
+                                {{ member.user.settings.access_expires|date:"SHORT_DATETIME_FORMAT" }}
+                            {% else %}
+                                —
+                            {% endif %}
+                        </td>
+                        <td class="text-end">
+                            <a class="btn btn-sm btn-outline-primary"
+                               href="{% url 'family:membership-update' member.pk %}">{% trans "Edit access" %}</a>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <h2 class="h5 mt-4">{% trans "Invitations" %}</h2>
+    {% if invitations %}
+        <ul class="list-group">
+            {% for invitation in invitations %}
+                <li class="list-group-item d-flex flex-wrap align-items-center gap-2">
+                    <div class="me-auto">
+                        <div class="fw-semibold">{{ invitation.label }}</div>
+                        <div class="small text-body-secondary">
+                            {{ invitation.get_role_display }} ·
+                            {% for child in invitation.children.all %}
+                                {{ child.first_name }}
+                                {% if not forloop.last %},{% endif %}
+                            {% endfor %}
+                            · {% trans "until" %} {{ invitation.access_until|date:"SHORT_DATETIME_FORMAT" }}
+                        </div>
+                    </div>
+                    <span class="badge rounded-pill text-bg-light border">
+                        {% if invitation.status == "pending" %}
+                            {% trans "Link not used yet" %}
+                        {% elif invitation.status == "active" %}
+                            {% trans "Active" %}
+                        {% elif invitation.status == "revoked" %}
+                            {% trans "Revoked" %}
+                        {% elif invitation.status == "expired" %}
+                            {% trans "Link expired" %}
+                        {% else %}
+                            {% trans "Ended" %}
+                        {% endif %}
+                    </span>
+                    {% if invitation.status == "pending" or invitation.status == "active" %}
+                        <form method="post"
+                              action="{% url 'family:invitation-revoke' invitation.pk %}">
+                            {% csrf_token %}
+                            <button type="submit"
+                                    class="btn btn-sm btn-outline-danger">{% trans "Revoke now" %}</button>
+                        </form>
+                    {% endif %}
+                </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p class="text-body-secondary">
+            {% trans "No invitations yet. Invite a babysitter or grandparent for a limited time and only the children they look after." %}
+        </p>
+    {% endif %}
+{% endblock %}

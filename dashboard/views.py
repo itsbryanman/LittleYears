@@ -6,6 +6,7 @@ from django.views.generic.detail import DetailView
 
 from babybuddy.mixins import LoginRequiredMixin, PermissionRequiredMixin
 from core.models import Child
+from family.scope import ChildScopedQuerysetMixin, visible_children
 
 
 class Dashboard(LoginRequiredMixin, TemplateView):
@@ -14,24 +15,25 @@ class Dashboard(LoginRequiredMixin, TemplateView):
 
     # Show the overall dashboard or a child dashboard if one Child instance.
     def get(self, request, *args, **kwargs):
-        children = Child.objects.count()
+        visible = visible_children(request.user)
+        children = visible.count()
         if children == 0:
             return HttpResponseRedirect(reverse("babybuddy:welcome"))
         elif children == 1:
             return HttpResponseRedirect(
-                reverse("dashboard:dashboard-child", args={Child.objects.first().slug})
+                reverse("dashboard:dashboard-child", args={visible.first().slug})
             )
         return super(Dashboard, self).get(request, *args, **kwargs)
 
     def get_context_data(self, **kwargs):
         context = super(Dashboard, self).get_context_data(**kwargs)
-        context["objects"] = Child.objects.all().order_by(
+        context["objects"] = visible_children(self.request.user).order_by(
             "last_name", "first_name", "id"
         )
         return context
 
 
-class ChildDashboard(PermissionRequiredMixin, DetailView):
+class ChildDashboard(PermissionRequiredMixin, ChildScopedQuerysetMixin, DetailView):
     model = Child
     permission_required = ("core.view_child",)
     template_name = "dashboard/child.html"

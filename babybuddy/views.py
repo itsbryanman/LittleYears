@@ -84,6 +84,11 @@ class BabyBuddyFilterView(FilterView):
     # TODO Figure out the correct way to use this.
     strict = False
 
+    def get_queryset(self):
+        from family.scope import scope_queryset
+
+        return scope_queryset(super().get_queryset(), self.request.user)
+
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         children = {o.child for o in context["object_list"] if hasattr(o, "child")}
