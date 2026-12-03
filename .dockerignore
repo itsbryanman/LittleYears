@@ -1,0 +1,9 @@
+.git
+.env
+node_modules
+data/*
+media
+htmlcov
+.coverage
+**/__pycache__
+*.pyc

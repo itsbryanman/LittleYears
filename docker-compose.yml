@@ -1,0 +1,32 @@
+# Minimal LittleYears deployment: one web container and one background
+# worker sharing a SQLite database and media on a named volume.
+#
+#   cp .env.example .env    # then set SECRET_KEY and ALLOWED_HOSTS
+#   docker compose up -d
+#   docker compose exec web python manage.py createsuperuser
+#
+# No outbound network access is needed unless you enable an integration.
+services:
+  web:
+    build: .
+    image: littleyears:local
+    command: web
+    env_file: .env
+    ports:
+      - "8000:8000"
+    volumes:
+      - littleyears-data:/data
+    restart: unless-stopped
+
+  worker:
+    image: littleyears:local
+    command: worker
+    env_file: .env
+    volumes:
+      - littleyears-data:/data
+    depends_on:
+      - web
+    restart: unless-stopped
+
+volumes:
+  littleyears-data:

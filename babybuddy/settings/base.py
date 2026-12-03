@@ -40,6 +40,7 @@ INSTALLED_APPS = [
     "dashboard",
     "reports",
     "webhooks.apps.WebhooksConfig",
+    "events.apps.EventsConfig",
     "axes",
     "django_filters",
     "rest_framework",
@@ -178,7 +179,7 @@ if REVERSE_PROXY_AUTH:
 
 USE_TZ = True
 
-TIME_ZONE = "UTC"
+TIME_ZONE = os.environ.get("TIME_ZONE") or "UTC"
 
 # Internationalization
 # https://docs.djangoproject.com/en/5.0/topics/i18n/
@@ -266,7 +267,14 @@ WHITENOISE_ROOT = os.path.join(BASE_DIR, "static", "babybuddy", "root")
 # Media files (User uploaded content)
 # https://docs.djangoproject.com/en/5.0/topics/files/
 
-MEDIA_ROOT = os.path.join(BASE_DIR, "media")
+MEDIA_ROOT = os.environ.get("MEDIA_ROOT") or os.path.join(BASE_DIR, "media")
+
+# Private files (memory photos, receipts, report exports). These are never
+# served by the web server directly; every download goes through a view that
+# checks the requesting user's access first.
+PRIVATE_MEDIA_ROOT = os.environ.get("PRIVATE_MEDIA_ROOT") or os.path.join(
+    BASE_DIR, "data", "private"
+)
 
 MEDIA_URL = "media/"
 
@@ -286,7 +294,7 @@ if AWS_STORAGE_BUCKET_NAME:
 # https://docs.djangoproject.com/en/5.0/topics/email/
 
 EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
-EMAIL_SUBJECT_PREFIX = "[Baby Buddy] "
+EMAIL_SUBJECT_PREFIX = "[LittleYears] "
 EMAIL_TIMEOUT = 30
 if os.environ.get("EMAIL_HOST"):
     EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
