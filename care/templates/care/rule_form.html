@@ -1,0 +1,85 @@
+{% extends "babybuddy/page.html" %}
+{% load i18n %}
+{% block title %}
+    {% trans "Automation" %}
+{% endblock %}
+{% block breadcrumbs %}
+    <li class="breadcrumb-item">
+        <a href="{% url 'care:home' %}">{% trans "Care" %}</a>
+    </li>
+    <li class="breadcrumb-item">
+        <a href="{% url 'care:rules' %}">{% trans "Automations" %}</a>
+    </li>
+    <li class="breadcrumb-item active" aria-current="page">
+        {% if rule %}
+            {{ rule.name }}
+        {% else %}
+            {% trans "New" %}
+        {% endif %}
+    </li>
+{% endblock %}
+{% block content %}
+    <div class="ly-page pb-5">
+        <form method="post" novalidate>
+            {% csrf_token %}
+            {% for error in form.non_field_errors %}<div class="alert alert-danger">{{ error }}</div>{% endfor %}
+            <div class="ly-surface p-3 mb-3">{% include "care/_field.html" with field=form.name %}</div>
+            <fieldset class="ly-surface p-3 mb-3" data-ly-scope>
+                <legend class="ly-section-title">{% trans "When" %}</legend>
+                {% include "care/_field.html" with field=form.trigger_type %}
+                {% include "care/_field.html" with field=form.event depends="trigger_type" values="event" %}
+                {% include "care/_field.html" with field=form.time depends="trigger_type" values="schedule" %}
+                {% include "care/_field.html" with field=form.days depends="trigger_type" values="schedule" %}
+                {% include "care/_field.html" with field=form.children %}
+            </fieldset>
+            <div class="ly-surface p-3 mb-3">
+                <h2 class="ly-section-title">{% trans "If" %}</h2>
+                {{ conditions.management_form }}
+                {% for cf in conditions %}
+                    <fieldset class="border-bottom pb-2 mb-2" data-ly-scope>
+                        <legend class="visually-hidden">{% blocktrans with n=forloop.counter %}Condition {{ n }}{% endblocktrans %}</legend>
+                        {% for error in cf.non_field_errors %}<div class="alert alert-danger">{{ error }}</div>{% endfor %}
+                        {% include "care/_field.html" with field=cf.type %}
+                        <div class="row g-2">
+                            {% include "care/_field.html" with field=cf.start depends="type" values="time_between" wrap="col-6" %}
+                            {% include "care/_field.html" with field=cf.end depends="type" values="time_between" wrap="col-6" %}
+                        </div>
+                        {% include "care/_field.html" with field=cf.days depends="type" values="weekday" %}
+                        <div class="row g-2">
+                            {% include "care/_field.html" with field=cf.event depends="type" values="no_event_since,event_since" wrap="col-6" %}
+                            {% include "care/_field.html" with field=cf.minutes depends="type" values="no_event_since,event_since" wrap="col-6" %}
+                        </div>
+                    </fieldset>
+                {% endfor %}
+                <p class="small text-body-secondary mb-0">{% trans "All conditions must hold. Leave a row empty to skip it." %}</p>
+            </div>
+            <div class="ly-surface p-3 mb-3">
+                <h2 class="ly-section-title">{% trans "Wait" %}</h2>
+                {% include "care/_field.html" with field=form.wait_minutes %}
+            </div>
+            <div class="ly-surface p-3 mb-3">
+                <h2 class="ly-section-title">{% trans "Then" %}</h2>
+                {{ actions.management_form }}
+                {% for af in actions %}
+                    <fieldset class="border-bottom pb-2 mb-2" data-ly-scope>
+                        <legend class="visually-hidden">{% blocktrans with n=forloop.counter %}Action {{ n }}{% endblocktrans %}</legend>
+                        {% include "care/_field.html" with field=af.type %}
+                        {% include "care/_field.html" with field=af.message depends="type" values="notify" %}
+                        {% include "care/_field.html" with field=af.to depends="type" values="notify" %}
+                        {% include "care/_field.html" with field=af.title depends="type" values="create_task" %}
+                        <div class="row g-2">
+                            {% include "care/_field.html" with field=af.category depends="type" values="create_task" wrap="col-md-4" %}
+                            {% include "care/_field.html" with field=af.assign depends="type" values="create_task" wrap="col-md-4" %}
+                            {% include "care/_field.html" with field=af.due_minutes depends="type" values="create_task" wrap="col-md-4" %}
+                        </div>
+                        {% include "care/_field.html" with field=af.once depends="type" values="create_task" %}
+                        {% include "care/_field.html" with field=af.routine depends="type" values="open_routine" %}
+                        {% include "care/_field.html" with field=af.hours depends="type" values="draft_handover" %}
+                        {% include "care/_field.html" with field=af.name depends="type" values="emit_event" %}
+                    </fieldset>
+                {% endfor %}
+            </div>
+            <button type="submit" class="btn btn-primary btn-lg">{% trans "Save automation" %}</button>
+        </form>
+    </div>
+{% endblock %}

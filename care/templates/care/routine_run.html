@@ -1,0 +1,55 @@
+{% extends "babybuddy/page.html" %}
+{% load i18n %}
+{% block title %}
+    {{ routine.name }}
+{% endblock %}
+{% block breadcrumbs %}
+    <li class="breadcrumb-item">
+        <a href="{% url 'care:home' %}">{% trans "Care" %}</a>
+    </li>
+    <li class="breadcrumb-item active" aria-current="page">{{ routine.name }}</li>
+{% endblock %}
+{% block content %}
+    <div class="ly-page">
+        <h1 class="h3">{{ routine.name }}</h1>
+        <p class="text-body-secondary">
+            {{ run.date|date:"DATE_FORMAT" }}
+            {% if run.done %}
+                · {% blocktrans with who=run.completed_by.username at=run.completed_at|time:"TIME_FORMAT" %}Completed by {{ who }} at {{ at }}{% endblocktrans %}
+            {% endif %}
+        </p>
+        <ul class="list-group">
+            {% for step in routine.steps.all %}
+                {% with key=step.pk|stringformat:"s" %}
+                    <li class="list-group-item d-flex align-items-center gap-3">
+                        {% if perms.care.check_careroutine %}
+                            <form method="post">
+                                {% csrf_token %}
+                                <input type="hidden" name="step" value="{{ step.pk }}">
+                                {% if key in run.checked %}
+                                    <input type="hidden" name="done" value="0">
+                                    <button type="submit"
+                                            class="btn btn-sm btn-success"
+                                            aria-label="{% blocktrans with s=step.text %}Untick “{{ s }}”{% endblocktrans %}">
+                                        <i class="icon-true" aria-hidden="true"></i>
+                                    </button>
+                                {% else %}
+                                    <input type="hidden" name="done" value="1">
+                                    <button type="submit"
+                                            class="btn btn-sm ly-quick-btn"
+                                            aria-label="{% blocktrans with s=step.text %}Tick “{{ s }}”{% endblocktrans %}">
+                                        <i class="icon-true" aria-hidden="true"></i>
+                                    </button>
+                                {% endif %}
+                            </form>
+                        {% endif %}
+                        <span class="{% if key in run.checked %}text-decoration-line-through text-body-secondary{% endif %}">{{ step.text }}</span>
+                        {% if key in run.checked %}
+                            <span class="visually-hidden">{% trans "done" %}</span>
+                        {% endif %}
+                    </li>
+                {% endwith %}
+            {% endfor %}
+        </ul>
+    </div>
+{% endblock %}

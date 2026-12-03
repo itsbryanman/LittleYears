@@ -1,0 +1,35 @@
+{% load i18n %}
+<ul class="list-unstyled mb-2">
+    {% for task in items %}
+        <li class="d-flex align-items-center gap-2 py-1 border-bottom">
+            {% if perms.care.change_task %}
+                <form method="post" action="{% url 'care:task-complete' task.pk %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="done" value="1">
+                    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                    <button type="submit"
+                            class="btn btn-sm ly-quick-btn"
+                            aria-label="{% blocktrans with t=task.title %}Mark “{{ t }}” done{% endblocktrans %}">
+                        <i class="icon-true" aria-hidden="true"></i>
+                    </button>
+                </form>
+            {% endif %}
+            <div class="me-auto">
+                {% if perms.care.change_task %}
+                    <a href="{% url 'care:task-update' task.pk %}">{{ task.title }}</a>
+                {% else %}
+                    {{ task.title }}
+                {% endif %}
+                <div class="small text-body-secondary">
+                    {% if task.child %}{{ task.child.first_name }}{% endif %}
+                    {% if task.due %}
+                        · {% if task.overdue %}<strong>{% trans "Overdue" %}</strong>{% else %}{% trans "Due" %}{% endif %}
+                        {{ task.due|date:"SHORT_DATETIME_FORMAT" }}
+                    {% endif %}
+                    {% if task.assignee %}· {% firstof task.assignee.get_full_name task.assignee.username %}{% endif %}
+                    {% if task.source == "rule" %}· {% trans "added by an automation" %}{% endif %}
+                </div>
+            </div>
+        </li>
+    {% endfor %}
+</ul>

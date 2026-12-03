@@ -1,0 +1,40 @@
+{% extends "babybuddy/page.html" %}
+{% load i18n %}
+{% block title %}
+    {% trans "Handovers" %}
+{% endblock %}
+{% block breadcrumbs %}
+    <li class="breadcrumb-item">
+        <a href="{% url 'care:home' %}">{% trans "Care" %}</a>
+    </li>
+    <li class="breadcrumb-item active" aria-current="page">{% trans "Handovers" %}</li>
+{% endblock %}
+{% block content %}
+    <div class="ly-page">
+        <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+            <h1 class="h3 mb-0 me-auto">{% trans "Handovers" %}</h1>
+            {% if perms.care.add_handover %}
+                <a class="btn btn-primary" href="{% url 'care:handover-add' %}">{% trans "Hand over" %}</a>
+            {% endif %}
+        </div>
+        <div class="list-group">
+            {% for handover in handovers %}
+                <a class="list-group-item list-group-item-action"
+                   href="{% url 'care:handover-detail' handover.pk %}">
+                    {{ handover.created|date:"SHORT_DATETIME_FORMAT" }} ·
+                    {% if handover.draft %}
+                        {% trans "Draft" %}
+                    {% else %}
+                        {% firstof handover.author.get_full_name handover.author.username %}
+                    {% endif %}
+                    {% if not handover.draft and not handover.acknowledged_at %}
+                        <span class="badge text-bg-warning">{% trans "Not acknowledged" %}</span>
+                    {% endif %}
+                </a>
+            {% empty %}
+                <div class="ly-surface ly-empty">{% trans "No handovers yet." %}</div>
+            {% endfor %}
+        </div>
+        {% include "babybuddy/paginator.html" %}
+    </div>
+{% endblock %}

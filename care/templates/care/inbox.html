@@ -1,0 +1,47 @@
+{% extends "babybuddy/page.html" %}
+{% load i18n %}
+{% block title %}
+    {% trans "Reminders" %}
+{% endblock %}
+{% block breadcrumbs %}
+    <li class="breadcrumb-item">
+        <a href="{% url 'care:home' %}">{% trans "Care" %}</a>
+    </li>
+    <li class="breadcrumb-item active" aria-current="page">{% trans "Reminders" %}</li>
+{% endblock %}
+{% block content %}
+    <div class="ly-page">
+        <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+            <h1 class="h3 mb-0 me-auto">{% trans "Reminders" %}</h1>
+            <form method="post">
+                {% csrf_token %}
+                <button type="submit" class="btn ly-quick-btn">{% trans "Mark all read" %}</button>
+            </form>
+        </div>
+        <p class="small text-body-secondary">
+            {% trans "Reminders repeat what a caregiver set up. They are not medical advice and are not an emergency service." %}
+        </p>
+        <ul class="ly-timeline ly-surface">
+            {% for n in notifications %}
+                <li>
+                    <time class="ly-time" datetime="{{ n.created.isoformat }}">{{ n.created|time:"TIME_FORMAT" }}</time>
+                    <div class="flex-grow-1">
+                        <div class="{% if not n.read_at %}fw-semibold{% endif %}">
+                            {{ n.title }}
+                            {% if not n.read_at %}
+                                <span class="badge text-bg-primary">{% trans "New" %}</span>
+                            {% endif %}
+                        </div>
+                        <div class="small">{{ n.body }}</div>
+                    </div>
+                    {% if n.link %}
+                        <a class="btn btn-sm ly-quick-btn align-self-start" href="{{ n.link }}">{% trans "Open" %}</a>
+                    {% endif %}
+                </li>
+            {% empty %}
+                <li class="ly-empty">{% trans "No reminders." %}</li>
+            {% endfor %}
+        </ul>
+        {% include "babybuddy/paginator.html" %}
+    </div>
+{% endblock %}

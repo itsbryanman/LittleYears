@@ -1,0 +1,61 @@
+{% extends "babybuddy/page.html" %}
+{% load i18n %}
+{% block title %}
+    {% trans "Handover" %}
+{% endblock %}
+{% block breadcrumbs %}
+    <li class="breadcrumb-item">
+        <a href="{% url 'care:home' %}">{% trans "Care" %}</a>
+    </li>
+    <li class="breadcrumb-item">
+        <a href="{% url 'care:handovers' %}">{% trans "Handovers" %}</a>
+    </li>
+    <li class="breadcrumb-item active" aria-current="page">{{ handover.created|date:"SHORT_DATETIME_FORMAT" }}</li>
+{% endblock %}
+{% block content %}
+    <div class="ly-page pb-5">
+        <h1 class="h3">
+            {% if handover.draft %}
+                {% trans "Handover draft" %}
+            {% else %}
+                {% trans "Handover" %}
+            {% endif %}
+        </h1>
+        <p class="text-body-secondary">
+            {% blocktrans with a=handover.period_start|date:"SHORT_DATETIME_FORMAT" b=handover.period_end|date:"SHORT_DATETIME_FORMAT" %}{{ a }} to {{ b }}{% endblocktrans %}
+            {% if handover.author %}
+                · {% firstof handover.author.get_full_name handover.author.username %}
+            {% endif %}
+        </p>
+        {% if handover.notes %}
+            <div class="ly-surface p-3 mb-3">
+                <h2 class="h6">{% trans "Notes" %}</h2>
+                {{ handover.notes|linebreaks }}
+            </div>
+        {% endif %}
+        {% include "care/_summary.html" %}
+        {% if handover.draft and perms.care.change_handover %}
+            <form method="post" class="ly-surface p-3 mt-3">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="share">
+                <label class="form-label" for="h-notes">{% trans "Add notes and share" %}</label>
+                <textarea class="form-control mb-2"
+                          id="h-notes"
+                          name="notes"
+                          rows="3"
+                          maxlength="4000"></textarea>
+                <button type="submit" class="btn btn-primary">{% trans "Share" %}</button>
+            </form>
+        {% elif handover.acknowledged_at %}
+            <p class="mt-3">
+                {% blocktrans with who=handover.acknowledged_by.username when=handover.acknowledged_at|date:"SHORT_DATETIME_FORMAT" %}Acknowledged by {{ who }} at {{ when }}.{% endblocktrans %}
+            </p>
+        {% elif handover.author != request.user %}
+            <form method="post" class="mt-3">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="acknowledge">
+                <button type="submit" class="btn btn-primary">{% trans "I've read this" %}</button>
+            </form>
+        {% endif %}
+    </div>
+{% endblock %}

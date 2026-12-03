@@ -1,0 +1,123 @@
+{% extends "babybuddy/page.html" %}
+{% load i18n %}
+{% block title %}
+    {% trans "Care" %}
+{% endblock %}
+{% block breadcrumb_nav %}{% endblock %}
+{% block content %}
+    <div class="ly-page">
+        <div class="d-flex flex-wrap align-items-center gap-2 mt-3 mb-3">
+            <h1 class="h3 mb-0 me-auto">{% trans "Care" %}</h1>
+            <a class="btn ly-quick-btn" href="{% url 'care:inbox' %}">
+                {% trans "Reminders" %}
+                {% if unread %}<span class="badge text-bg-primary ms-1">{{ unread }}</span>{% endif %}
+            </a>
+        </div>
+        <div class="row g-3">
+            <div class="col-lg-7">
+                {% if perms.care.view_task %}
+                    <section class="ly-surface p-3 mb-3" aria-labelledby="c-tasks">
+                        <div class="d-flex align-items-baseline mb-2">
+                            <h2 class="h5 me-auto" id="c-tasks">{% trans "Tasks" %}</h2>
+                            {% if perms.care.add_task %}
+                                <a class="btn btn-sm btn-primary"
+                                   href="{% url 'care:task-add' %}">{% trans "Add task" %}</a>
+                            {% endif %}
+                        </div>
+                        {% if my_tasks %}
+                            <h3 class="ly-section-title">{% trans "Assigned to you" %}</h3>
+                            {% include "care/_task_items.html" with items=my_tasks %}
+                        {% endif %}
+                        {% if tasks %}
+                            {% include "care/_task_items.html" with items=tasks %}
+                        {% elif not my_tasks %}
+                            <p class="text-body-secondary mb-0">{% trans "No open tasks." %}</p>
+                        {% endif %}
+                        <a class="small" href="{% url 'care:tasks' %}">{% trans "All tasks" %}</a>
+                    </section>
+                    <section class="ly-surface p-3 mb-3" aria-labelledby="c-shopping">
+                        <div class="d-flex align-items-baseline mb-2">
+                            <h2 class="h5 me-auto" id="c-shopping">{% trans "Shopping list" %}</h2>
+                            {% if perms.care.add_task %}
+                                <a class="btn btn-sm ly-quick-btn"
+                                   href="{% url 'care:task-add' %}?category=shopping">{% trans "Add item" %}</a>
+                            {% endif %}
+                        </div>
+                        {% if shopping %}
+                            {% include "care/_task_items.html" with items=shopping %}
+                        {% else %}
+                            <p class="text-body-secondary mb-0">{% trans "Nothing to buy." %}</p>
+                        {% endif %}
+                    </section>
+                {% endif %}
+                {% if perms.care.view_careroutine %}
+                    <section class="ly-surface p-3 mb-3" aria-labelledby="c-routines">
+                        <div class="d-flex align-items-baseline mb-2">
+                            <h2 class="h5 me-auto" id="c-routines">{% trans "Today's routines" %}</h2>
+                            <a class="small" href="{% url 'care:routines' %}">{% trans "Manage routines" %}</a>
+                        </div>
+                        {% if routines_today %}
+                            <ul class="list-unstyled mb-0">
+                                {% for routine, at, run in routines_today %}
+                                    <li class="d-flex align-items-center gap-2 py-1">
+                                        <span class="ly-time text-body-secondary">{{ at|time:"TIME_FORMAT" }}</span>
+                                        <a class="me-auto"
+                                           href="{% url 'care:routine-run' routine.pk %}">{{ routine.name }}</a>
+                                        {% if run and run.done %}
+                                            <span class="badge text-bg-success">{% trans "Done" %}</span>
+                                        {% elif run %}
+                                            <span class="badge text-bg-secondary">{% trans "Open" %}</span>
+                                        {% endif %}
+                                    </li>
+                                {% endfor %}
+                            </ul>
+                        {% else %}
+                            <p class="text-body-secondary mb-0">{% trans "No routines today." %}</p>
+                        {% endif %}
+                    </section>
+                {% endif %}
+            </div>
+            <div class="col-lg-5">
+                {% if perms.care.view_handover %}
+                    <section class="ly-surface p-3 mb-3" aria-labelledby="c-handovers">
+                        <div class="d-flex align-items-baseline mb-2">
+                            <h2 class="h5 me-auto" id="c-handovers">{% trans "Handovers" %}</h2>
+                            {% if perms.care.add_handover %}
+                                <a class="btn btn-sm btn-primary"
+                                   href="{% url 'care:handover-add' %}">{% trans "Hand over" %}</a>
+                            {% endif %}
+                        </div>
+                        {% for draft in drafts %}
+                            <a class="d-block mb-2"
+                               href="{% url 'care:handover-detail' draft.pk %}">{% trans "A prepared draft is ready to review" %}</a>
+                        {% endfor %}
+                        {% for handover in handovers %}
+                            <a class="d-block" href="{% url 'care:handover-detail' handover.pk %}">
+                                {{ handover.created|date:"SHORT_DATETIME_FORMAT" }} · {% firstof handover.author.get_full_name handover.author.username %}
+                                {% if not handover.acknowledged_at %}
+                                    <span class="badge text-bg-warning">{% trans "Not acknowledged" %}</span>
+                                {% endif %}
+                            </a>
+                        {% empty %}
+                            <p class="text-body-secondary mb-0">{% trans "No handovers yet." %}</p>
+                        {% endfor %}
+                    </section>
+                {% endif %}
+                <nav class="list-group mb-3" aria-label="{% trans 'More' %}">
+                    {% if perms.care.view_automationrule %}
+                        <a class="list-group-item list-group-item-action"
+                           href="{% url 'care:rules' %}">{% trans "Automations" %}</a>
+                    {% endif %}
+                    {% if perms.trackers.view_trackerdefinition %}
+                        <a class="list-group-item list-group-item-action"
+                           href="{% url 'trackers:list' %}">{% trans "Custom trackers" %}</a>
+                    {% endif %}
+                    {% if perms.care.view_handover %}
+                        <a class="list-group-item list-group-item-action"
+                           href="{% url 'care:handovers' %}">{% trans "All handovers" %}</a>
+                    {% endif %}
+                </nav>
+            </div>
+        </div>
+    </div>
+{% endblock %}

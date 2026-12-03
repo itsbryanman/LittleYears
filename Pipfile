@@ -5,6 +5,7 @@ name = "pypi"
 
 [packages]
 boto3 = "~=1.0"
+cryptography = "*"
 dj-database-url = "~=2.0"
 django = "~=5.0"
 django-filter = "~=25.0"

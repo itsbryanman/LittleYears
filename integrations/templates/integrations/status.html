@@ -1,0 +1,43 @@
+{% extends "babybuddy/page.html" %}
+{% load i18n %}
+{% block title %}
+    {% trans "Integrations" %}
+{% endblock %}
+{% block breadcrumbs %}
+    <li class="breadcrumb-item active" aria-current="page">{% trans "Integrations" %}</li>
+{% endblock %}
+{% block content %}
+    <div class="ly-page">
+        <h1 class="h3">{% trans "Integrations" %}</h1>
+        <p class="text-body-secondary">
+            {% blocktrans trimmed %}
+                Every integration is optional and off until you enable it. LittleYears works fully without them.
+                Stored credentials are encrypted with the key from {{ key_source }}.
+            {% endblocktrans %}
+        </p>
+        {% for row in rows %}
+            <section class="ly-surface p-3 mb-2">
+                <div class="d-flex flex-wrap gap-2 align-items-baseline">
+                    <h2 class="h6 mb-0 me-auto">{{ row.provider.name }}</h2>
+                    {% if row.config.enabled %}
+                        <span class="badge text-bg-success">{% trans "Enabled" %}</span>
+                    {% else %}
+                        <span class="badge text-bg-secondary">{% trans "Off" %}</span>
+                    {% endif %}
+                    <a class="btn btn-sm ly-quick-btn"
+                       href="{% url 'integrations:configure' row.provider.slug %}">{% trans "Configure" %}</a>
+                </div>
+                <p class="small mb-1">{{ row.provider.description }}</p>
+                <p class="small text-body-secondary mb-1">{{ row.provider.data_flow }}</p>
+                <p class="small text-body-secondary mb-0">
+                    {% trans "Last success" %}: {{ row.config.last_success|date:"SHORT_DATETIME_FORMAT"|default:"—" }}
+                    · {% trans "Last attempt" %}: {{ row.config.last_attempt|date:"SHORT_DATETIME_FORMAT"|default:"—" }}
+                    {% if row.config.next_retry %}
+                        · {% trans "Next retry" %}: {{ row.config.next_retry|date:"SHORT_DATETIME_FORMAT" }}
+                    {% endif %}
+                </p>
+                {% if row.config.last_error %}<p class="small text-danger mb-0">{{ row.config.last_error }}</p>{% endif %}
+            </section>
+        {% endfor %}
+    </div>
+{% endblock %}

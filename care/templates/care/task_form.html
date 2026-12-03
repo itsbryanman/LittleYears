@@ -1,0 +1,27 @@
+{% extends "babybuddy/page.html" %}
+{% load i18n %}
+{% block title %}
+    {% if task %}
+        {{ task.title }}
+    {% else %}
+        {% trans "Add task" %}
+    {% endif %}
+{% endblock %}
+{% block breadcrumbs %}
+    <li class="breadcrumb-item">
+        <a href="{% url 'care:home' %}">{% trans "Care" %}</a>
+    </li>
+    <li class="breadcrumb-item">
+        <a href="{% url 'care:tasks' %}">{% trans "Tasks" %}</a>
+    </li>
+    <li class="breadcrumb-item active" aria-current="page">
+        {% if task %}
+            {% trans "Edit" %}
+        {% else %}
+            {% trans "Add" %}
+        {% endif %}
+    </li>
+{% endblock %}
+{% block content %}
+    <div class="ly-page">{% include "babybuddy/form.html" %}</div>
+{% endblock %}

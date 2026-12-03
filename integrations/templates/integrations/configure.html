@@ -1,0 +1,36 @@
+{% extends "babybuddy/page.html" %}
+{% load i18n %}
+{% block title %}
+    {{ provider.name }}
+{% endblock %}
+{% block breadcrumbs %}
+    <li class="breadcrumb-item">
+        <a href="{% url 'integrations:status' %}">{% trans "Integrations" %}</a>
+    </li>
+    <li class="breadcrumb-item active" aria-current="page">{{ provider.name }}</li>
+{% endblock %}
+{% block content %}
+    <div class="ly-page pb-5">
+        <h1 class="h3">{{ provider.name }}</h1>
+        <p>{{ provider.description }}</p>
+        <p class="small text-body-secondary">{{ provider.data_flow }}</p>
+        <form method="post" novalidate class="ly-surface p-3 mb-3">
+            {% csrf_token %}
+            {% for error in form.non_field_errors %}<div class="alert alert-danger">{{ error }}</div>{% endfor %}
+            {% for field in form %}
+                {% include "care/_field.html" %}
+            {% endfor %}
+            {% if config.has_secret %}
+                <p class="small text-body-secondary">{% trans "A secret is stored." %}</p>
+            {% endif %}
+            <button type="submit" class="btn btn-primary">{% trans "Save" %}</button>
+        </form>
+        <form method="post">
+            {% csrf_token %}
+            <button type="submit"
+                    name="action"
+                    value="test"
+                    class="btn ly-quick-btn">{% trans "Test connection" %}</button>
+        </form>
+    </div>
+{% endblock %}

@@ -43,6 +43,8 @@ INSTALLED_APPS = [
     "events.apps.EventsConfig",
     "family.apps.FamilyConfig",
     "trackers.apps.TrackersConfig",
+    "care.apps.CareConfig",
+    "integrations.apps.IntegrationsConfig",
     "axes",
     "django_filters",
     "rest_framework",

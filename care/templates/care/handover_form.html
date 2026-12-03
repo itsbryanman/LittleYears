@@ -1,0 +1,44 @@
+{% extends "babybuddy/page.html" %}
+{% load i18n %}
+{% block title %}
+    {% trans "Hand over" %}
+{% endblock %}
+{% block breadcrumbs %}
+    <li class="breadcrumb-item">
+        <a href="{% url 'care:home' %}">{% trans "Care" %}</a>
+    </li>
+    <li class="breadcrumb-item active" aria-current="page">{% trans "Hand over" %}</li>
+{% endblock %}
+{% block content %}
+    <div class="ly-page pb-5">
+        <h1 class="h3">{% trans "Hand over" %}</h1>
+        <p class="text-body-secondary">
+            {% blocktrans with a=start|date:"SHORT_DATETIME_FORMAT" b=end|date:"SHORT_DATETIME_FORMAT" %}Summary from {{ a }} to {{ b }}.{% endblocktrans %}
+        </p>
+        {% include "care/_summary.html" %}
+        <form method="post" class="ly-surface p-3 mt-3">
+            {% csrf_token %}
+            <input type="hidden" name="start" value="{{ start.isoformat }}">
+            <label class="form-label" for="h-notes">{% trans "Notes for the next person" %}</label>
+            <textarea class="form-control mb-2"
+                      id="h-notes"
+                      name="notes"
+                      rows="4"
+                      maxlength="4000"></textarea>
+            {% if health %}
+                <div class="form-check mb-2">
+                    <input class="form-check-input"
+                           type="checkbox"
+                           name="include_health"
+                           value="1"
+                           id="h-health"
+                           checked>
+                    <label class="form-check-label"
+                           for="h-health">{% trans "Include medication, temperatures and symptoms" %}</label>
+                    <div class="form-text">{% trans "Shown only to people allowed to see health records." %}</div>
+                </div>
+            {% endif %}
+            <button type="submit" class="btn btn-primary">{% trans "Share handover" %}</button>
+        </form>
+    </div>
+{% endblock %}

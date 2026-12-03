@@ -1,0 +1,37 @@
+{% load i18n %}
+<section class="mb-4" aria-labelledby="ly-upcoming-title">
+    <h2 class="ly-section-title" id="ly-upcoming-title">{% trans "Upcoming" %}</h2>
+    <ul class="ly-timeline ly-surface">
+        {% for routine, at, run in panel.routines %}
+            <li class="align-items-center">
+                <span class="ly-time">{{ at|time:"TIME_FORMAT" }}</span>
+                <span class="flex-grow-1">{{ routine.name }}</span>
+                {% if run and run.done %}
+                    <span class="badge text-bg-success">{% trans "Done" %}</span>
+                {% else %}
+                    <a class="btn btn-sm ly-quick-btn"
+                       href="{% url 'care:routine-run' routine.pk %}">{% trans "Open" %}</a>
+                {% endif %}
+            </li>
+        {% endfor %}
+        {% for task in panel.tasks %}
+            <li class="align-items-center">
+                <span class="ly-time">{% if task.due %}{{ task.due|time:"TIME_FORMAT" }}{% endif %}</span>
+                <span class="flex-grow-1">
+                    {{ task.title }}
+                    {% if task.overdue %}
+                        <strong class="small">{% trans "Overdue" %}</strong>
+                    {% endif %}
+                </span>
+                {% if panel.can_complete %}
+                    <form method="post" action="{% url 'care:task-complete' task.pk %}">
+                        {% csrf_token %}
+                        <input type="hidden" name="done" value="1">
+                        <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                        <button type="submit" class="btn btn-sm ly-quick-btn">{% trans "Done" %}</button>
+                    </form>
+                {% endif %}
+            </li>
+        {% endfor %}
+    </ul>
+</section>

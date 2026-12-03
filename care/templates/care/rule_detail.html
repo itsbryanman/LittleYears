@@ -1,0 +1,101 @@
+{% extends "babybuddy/page.html" %}
+{% load i18n %}
+{% block title %}
+    {{ rule.name }}
+{% endblock %}
+{% block breadcrumbs %}
+    <li class="breadcrumb-item">
+        <a href="{% url 'care:home' %}">{% trans "Care" %}</a>
+    </li>
+    <li class="breadcrumb-item">
+        <a href="{% url 'care:rules' %}">{% trans "Automations" %}</a>
+    </li>
+    <li class="breadcrumb-item active" aria-current="page">{{ rule.name }}</li>
+{% endblock %}
+{% block content %}
+    <div class="ly-page">
+        <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+            <h1 class="h3 mb-0 me-auto">{{ rule.name }}</h1>
+            {% if perms.care.change_automationrule %}
+                <a class="btn ly-quick-btn" href="{% url 'care:rule-update' rule.pk %}">{% trans "Edit" %}</a>
+            {% endif %}
+        </div>
+        <p class="lead fs-6">{{ description }}</p>
+        <p class="small text-body-secondary">
+            {% if not rule.enabled %}
+                {% trans "Disabled." %}
+            {% elif not rule.is_active %}
+                {% blocktrans with until=rule.paused_until|date:"SHORT_DATETIME_FORMAT" %}Paused until {{ until }}.{% endblocktrans %}
+            {% else %}
+                {% trans "Active." %}
+            {% endif %}
+        </p>
+        {% if perms.care.change_automationrule %}
+            <form method="post"
+                  class="ly-surface p-3 mb-3 d-flex flex-wrap gap-2 align-items-end">
+                {% csrf_token %}
+                {% if children|length > 1 %}
+                    <div>
+                        <label class="form-label" for="r-child">{% trans "Child" %}</label>
+                        <select class="form-select" id="r-child" name="child">
+                            <option value="">{% trans "Any" %}</option>
+                            {% for child in children %}<option value="{{ child.pk }}">{{ child.first_name }}</option>{% endfor %}
+                        </select>
+                    </div>
+                {% endif %}
+                <button type="submit"
+                        name="action"
+                        value="dry_run"
+                        class="btn ly-quick-btn">{% trans "Dry run" %}</button>
+                <button type="submit" name="action" value="run" class="btn ly-quick-btn">{% trans "Run now" %}</button>
+                {% if rule.is_active %}
+                    <button type="submit"
+                            name="action"
+                            value="pause"
+                            class="btn ly-quick-btn">{% trans "Pause 24 hours" %}</button>
+                    <button type="submit"
+                            name="action"
+                            value="disable"
+                            class="btn ly-quick-btn">{% trans "Disable" %}</button>
+                {% else %}
+                    <button type="submit"
+                            name="action"
+                            value="resume"
+                            class="btn btn-primary">{% trans "Resume" %}</button>
+                {% endif %}
+                {% if perms.care.delete_automationrule %}
+                    <button type="submit"
+                            name="action"
+                            value="delete"
+                            class="btn btn-outline-danger ms-auto">{% trans "Delete" %}</button>
+                {% endif %}
+            </form>
+        {% endif %}
+        <h2 class="h5">{% trans "Runs" %}</h2>
+        {% for run in runs %}
+            <section class="ly-surface p-3 mb-2">
+                <div class="d-flex flex-wrap gap-2 align-items-baseline">
+                    <span class="fw-semibold me-auto">{{ run.get_status_display }}</span>
+                    <span class="small text-body-secondary">{{ run.created|date:"SHORT_DATETIME_FORMAT" }}</span>
+                </div>
+                <ul class="small mb-0 mt-1">
+                    {% for line in run.explanation %}
+                        <li>
+                            {% if line.ok %}
+                                <span class="visually-hidden">{% trans "passed:" %}</span>
+                            {% else %}
+                                <strong>{% trans "Not met:" %}</strong>
+                            {% endif %}
+                            {{ line.text }}
+                        </li>
+                    {% endfor %}
+                    {% for line in run.results %}<li>{{ line.text }}</li>{% endfor %}
+                    {% if run.error %}<li class="text-danger">{{ run.error }}</li>{% endif %}
+                </ul>
+            </section>
+        {% empty %}
+            <div class="ly-surface ly-empty">{% trans "This automation has not run yet." %}</div>
+        {% endfor %}
+        {% include "babybuddy/paginator.html" %}
+    </div>
+{% endblock %}

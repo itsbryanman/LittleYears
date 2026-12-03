@@ -1,0 +1,32 @@
+{% extends "babybuddy/page.html" %}
+{% load i18n %}
+{% block title %}
+    {% trans "Routine" %}
+{% endblock %}
+{% block breadcrumbs %}
+    <li class="breadcrumb-item">
+        <a href="{% url 'care:home' %}">{% trans "Care" %}</a>
+    </li>
+    <li class="breadcrumb-item">
+        <a href="{% url 'care:routines' %}">{% trans "Routines" %}</a>
+    </li>
+    <li class="breadcrumb-item active" aria-current="page">
+        {% if routine %}
+            {{ routine.name }}
+        {% else %}
+            {% trans "New" %}
+        {% endif %}
+    </li>
+{% endblock %}
+{% block content %}
+    <div class="ly-page pb-5">
+        <form method="post" novalidate class="ly-surface p-3">
+            {% csrf_token %}
+            {% for error in form.non_field_errors %}<div class="alert alert-danger">{{ error }}</div>{% endfor %}
+            {% for field in form %}
+                {% include "care/_field.html" %}
+            {% endfor %}
+            <button type="submit" class="btn btn-primary mt-2">{% trans "Save" %}</button>
+        </form>
+    </div>
+{% endblock %}

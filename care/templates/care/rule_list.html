@@ -1,0 +1,53 @@
+{% extends "babybuddy/page.html" %}
+{% load i18n %}
+{% block title %}
+    {% trans "Automations" %}
+{% endblock %}
+{% block breadcrumbs %}
+    <li class="breadcrumb-item">
+        <a href="{% url 'care:home' %}">{% trans "Care" %}</a>
+    </li>
+    <li class="breadcrumb-item active" aria-current="page">{% trans "Automations" %}</li>
+{% endblock %}
+{% block content %}
+    <div class="ly-page">
+        <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+            <h1 class="h3 mb-0 me-auto">{% trans "Automations" %}</h1>
+            {% if perms.care.add_automationrule %}
+                <a class="btn btn-primary" href="{% url 'care:rule-add' %}">{% trans "New automation" %}</a>
+            {% endif %}
+        </div>
+        <p class="text-body-secondary">
+            {% trans "Automations send reminders and add tasks based on what you log or the time of day. They never record care, give medication or control devices." %}
+        </p>
+        {% for rule in rules %}
+            <a class="ly-surface p-3 mb-2 d-block text-decoration-none text-body"
+               href="{% url 'care:rule-detail' rule.pk %}">
+                <div class="d-flex flex-wrap gap-2 align-items-baseline">
+                    <span class="fw-semibold me-auto">{{ rule.name }}</span>
+                    {% if not rule.enabled %}
+                        <span class="badge text-bg-secondary">{% trans "Disabled" %}</span>
+                    {% elif not rule.is_active %}
+                        <span class="badge text-bg-warning">{% trans "Paused" %}</span>
+                    {% endif %}
+                </div>
+                <div class="small text-body-secondary">{{ rule.description }}</div>
+                {% if rule.last_run %}
+                    <div class="small text-body-secondary">
+                        {% blocktrans with when=rule.last_run.created|date:"SHORT_DATETIME_FORMAT" status=rule.last_run.get_status_display %}Last run {{ when }}: {{ status }}{% endblocktrans %}
+                    </div>
+                {% endif %}
+            </a>
+        {% empty %}
+            <div class="ly-surface ly-empty">{% trans "No automations yet." %}</div>
+        {% endfor %}
+        {% if perms.care.add_automationrule %}
+            <h2 class="h6 mt-4">{% trans "Start from an example" %}</h2>
+            <div class="ly-chip-row">
+                {% for key, preset in presets.items %}
+                    <a class="ly-chip" href="{% url 'care:rule-add' %}?preset={{ key }}">{{ preset.name }}</a>
+                {% endfor %}
+            </div>
+        {% endif %}
+    </div>
+{% endblock %}

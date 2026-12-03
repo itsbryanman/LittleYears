@@ -1,0 +1,42 @@
+{% extends "babybuddy/page.html" %}
+{% load i18n %}
+{% block title %}
+    {% trans "Routines" %}
+{% endblock %}
+{% block breadcrumbs %}
+    <li class="breadcrumb-item">
+        <a href="{% url 'care:home' %}">{% trans "Care" %}</a>
+    </li>
+    <li class="breadcrumb-item active" aria-current="page">{% trans "Routines" %}</li>
+{% endblock %}
+{% block content %}
+    <div class="ly-page">
+        <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+            <h1 class="h3 mb-0 me-auto">{% trans "Routines" %}</h1>
+            {% if perms.care.add_careroutine %}
+                <a class="btn btn-primary" href="{% url 'care:routine-add' %}">{% trans "New routine" %}</a>
+            {% endif %}
+        </div>
+        {% for routine in routines %}
+            <div class="ly-surface p-3 mb-2 d-flex flex-wrap gap-2 align-items-center">
+                <div class="me-auto">
+                    <a class="fw-semibold" href="{% url 'care:routine-run' routine.pk %}">{{ routine.name }}</a>
+                    {% if not routine.active %}
+                        <span class="badge text-bg-secondary">{% trans "Paused" %}</span>
+                    {% endif %}
+                    <div class="small text-body-secondary">
+                        {{ routine.time|time:"TIME_FORMAT" }}
+                        {% if routine.child %}· {{ routine.child.first_name }}{% endif %}
+                        · {% blocktrans count n=routine.steps.all|length %}{{ n }} step{% plural %}{{ n }} steps{% endblocktrans %}
+                    </div>
+                </div>
+                {% if perms.care.change_careroutine %}
+                    <a class="btn btn-sm ly-quick-btn"
+                       href="{% url 'care:routine-update' routine.pk %}">{% trans "Edit" %}</a>
+                {% endif %}
+            </div>
+        {% empty %}
+            <div class="ly-surface ly-empty">{% trans "No routines yet. A routine is a checklist that opens at the same time each day, like bath or bedtime." %}</div>
+        {% endfor %}
+    </div>
+{% endblock %}

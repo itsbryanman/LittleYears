@@ -1,0 +1,71 @@
+{% load i18n littleyears %}
+{% for c in summary.children %}
+    <section class="ly-surface p-3 mb-2">
+        <h3 class="h6">{{ c.name }}</h3>
+        <dl class="row small mb-0">
+            <dt class="col-6 col-sm-4 fw-normal text-body-secondary">{% trans "Last feeding" %}</dt>
+            <dd class="col-6 col-sm-8">
+                {% if c.last_feeding %}
+                    {{ c.last_feeding|parse_iso|date:"SHORT_DATETIME_FORMAT" }} {{ c.last_feeding_type }}
+                {% else %}
+                    {% trans "None recorded" %}
+                {% endif %}
+            </dd>
+            <dt class="col-6 col-sm-4 fw-normal text-body-secondary">{% trans "Last diaper" %}</dt>
+            <dd class="col-6 col-sm-8">
+                {% if c.last_diaper %}
+                    {{ c.last_diaper|parse_iso|date:"SHORT_DATETIME_FORMAT" }}
+                {% else %}
+                    {% trans "None recorded" %}
+                {% endif %}
+            </dd>
+            <dt class="col-6 col-sm-4 fw-normal text-body-secondary">{% trans "During this period" %}</dt>
+            <dd class="col-6 col-sm-8">
+                {% blocktrans with f=c.feedings d=c.diapers %}{{ f }} feedings, {{ d }} diapers{% endblocktrans %},
+                {% blocktrans with m=c.sleep_minutes %}{{ m }} min sleep{% endblocktrans %}
+            </dd>
+            {% if c.timers %}
+                <dt class="col-6 col-sm-4 fw-normal text-body-secondary">{% trans "Running timers" %}</dt>
+                <dd class="col-6 col-sm-8">
+                    {% for t in c.timers %}{{ t.name }} ({% trans "since" %} {{ t.start|parse_iso|time:"TIME_FORMAT" }}){% if not forloop.last %}, {% endif %}{% endfor %}
+                </dd>
+            {% endif %}
+            {% if c.medication %}
+                <dt class="col-6 col-sm-4 fw-normal text-body-secondary">{% trans "Medication given" %}</dt>
+                <dd class="col-6 col-sm-8">
+                    {% for m in c.medication %}{{ m.time|parse_iso|time:"TIME_FORMAT" }} {{ m.name }} {{ m.dosage|default_if_none:"" }} {{ m.unit }}{% if not forloop.last %}; {% endif %}{% endfor %}
+                </dd>
+            {% endif %}
+            {% if c.temperatures %}
+                <dt class="col-6 col-sm-4 fw-normal text-body-secondary">{% trans "Temperatures" %}</dt>
+                <dd class="col-6 col-sm-8">
+                    {% for t in c.temperatures %}{{ t.time|parse_iso|time:"TIME_FORMAT" }} {{ t.value }}{% if not forloop.last %}; {% endif %}{% endfor %}
+                </dd>
+            {% endif %}
+            {% if c.symptoms %}
+                <dt class="col-6 col-sm-4 fw-normal text-body-secondary">{% trans "Reported symptoms" %}</dt>
+                <dd class="col-6 col-sm-8">
+                    {% for s in c.symptoms %}{{ s.time|parse_iso|time:"TIME_FORMAT" }} {{ s.tracker }}: {{ s.summary }}{% if not forloop.last %}; {% endif %}{% endfor %}
+                </dd>
+            {% endif %}
+        </dl>
+        {% if c.notes %}
+            <ul class="small mt-2 mb-0">
+                {% for note in c.notes %}<li>{{ note }}</li>{% endfor %}
+            </ul>
+        {% endif %}
+    </section>
+{% endfor %}
+{% if summary.tasks %}
+    <section class="ly-surface p-3 mb-2">
+        <h3 class="h6">{% trans "Open tasks" %}</h3>
+        <ul class="small mb-0">
+            {% for t in summary.tasks %}
+                <li>
+                    {{ t.title }}
+                    {% if t.due %}({% trans "due" %} {{ t.due|parse_iso|date:"SHORT_DATETIME_FORMAT" }}){% endif %}
+                </li>
+            {% endfor %}
+        </ul>
+    </section>
+{% endif %}

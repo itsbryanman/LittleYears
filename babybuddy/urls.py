@@ -62,6 +62,8 @@ urlpatterns = api_v2.urlpatterns() + [
     path("", include("family.urls", namespace="family")),
     path("", include("trackers.urls", namespace="trackers")),
     path("", include("events.urls", namespace="events")),
+    path("", include("care.urls", namespace="care")),
+    path("", include("integrations.urls", namespace="integrations")),
 ]
 
 # Uploaded media is served through an access-checked view whenever it is

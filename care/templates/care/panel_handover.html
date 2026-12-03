@@ -1,0 +1,23 @@
+{% load i18n %}
+{% if panel.handover %}
+    <section class="ly-surface ly-cat ly-cat-memory p-3 mb-3"
+             aria-labelledby="ly-handover-title">
+        <h2 class="ly-section-title" id="ly-handover-title">{% trans "Handover for you" %}</h2>
+        <p class="mb-2">
+            {% blocktrans with who=panel.handover.author.username when=panel.handover.created|time:"TIME_FORMAT" %}{{ who }} handed over at {{ when }}.{% endblocktrans %}
+            {% if panel.handover.notes %}“{{ panel.handover.notes|truncatechars:120 }}”{% endif %}
+        </p>
+        <a class="btn btn-sm btn-primary"
+           href="{% url 'care:handover-detail' panel.handover.pk %}">{% trans "Read handover" %}</a>
+    </section>
+{% endif %}
+{% if panel.draft %}
+    <p class="mb-3">
+        <a href="{% url 'care:handover-detail' panel.draft.pk %}">{% trans "A handover draft is ready to review." %}</a>
+    </p>
+{% endif %}
+{% if panel.unread %}
+    <p class="mb-3">
+        <a href="{% url 'care:inbox' %}">{% blocktrans count n=panel.unread %}{{ n }} new reminder{% plural %}{{ n }} new reminders{% endblocktrans %}</a>
+    </p>
+{% endif %}

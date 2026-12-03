@@ -1,0 +1,38 @@
+{% extends "babybuddy/page.html" %}
+{% load i18n %}
+{% block title %}
+    {% trans "Tasks" %}
+{% endblock %}
+{% block breadcrumbs %}
+    <li class="breadcrumb-item">
+        <a href="{% url 'care:home' %}">{% trans "Care" %}</a>
+    </li>
+    <li class="breadcrumb-item active" aria-current="page">{% trans "Tasks" %}</li>
+{% endblock %}
+{% block content %}
+    <div class="ly-page">
+        <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+            <h1 class="h3 mb-0 me-auto">{% trans "Tasks" %}</h1>
+            {% if perms.care.add_task %}
+                <a class="btn btn-primary" href="{% url 'care:task-add' %}">{% trans "Add task" %}</a>
+            {% endif %}
+        </div>
+        <nav class="ly-chip-row mb-3" aria-label="{% trans 'Filter' %}">
+            <a class="ly-chip"
+               href="?status=open"
+               {% if status == "open" %}aria-current="true"{% endif %}>{% trans "Open" %}</a>
+            <a class="ly-chip"
+               href="?status=done"
+               {% if status == "done" %}aria-current="true"{% endif %}>{% trans "Done" %}</a>
+            <a class="ly-chip"
+               href="?status=all"
+               {% if status == "all" %}aria-current="true"{% endif %}>{% trans "All" %}</a>
+        </nav>
+        {% if tasks %}
+            <div class="ly-surface p-3">{% include "care/_task_items.html" with items=tasks %}</div>
+            {% include "babybuddy/paginator.html" %}
+        {% else %}
+            <div class="ly-surface ly-empty">{% trans "No tasks here." %}</div>
+        {% endif %}
+    </div>
+{% endblock %}
