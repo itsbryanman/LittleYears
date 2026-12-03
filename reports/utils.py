@@ -23,28 +23,35 @@ def default_graph_layout_options():
     Default layout options for all graphs.
     :returns: a dict of default options.
     """
+    # Transparent backgrounds and a mid-grey ink read on both the light and
+    # the dark theme, so charts follow the page instead of forcing a colour.
     return {
-        "paper_bgcolor": "rgb(52, 58, 64)",
-        "plot_bgcolor": "rgb(52, 58, 64)",
+        "paper_bgcolor": "rgba(0, 0, 0, 0)",
+        "plot_bgcolor": "rgba(0, 0, 0, 0)",
         "font": {
-            "color": "rgba(255, 255, 255, 1)",
-            # Bootstrap 4 font family.
-            "family": '-apple-system, BlinkMacSystemFont, "Segoe UI", '
-            'Roboto, "Helvetica Neue", Arial, sans-serif, '
-            '"Apple Color Emoji", "Segoe UI Emoji", '
-            '"Segoe UI Symbol"',
+            "color": "#858a85",
+            "family": 'system-ui, -apple-system, "Segoe UI", Roboto, '
+            '"Helvetica Neue", Arial, sans-serif',
             "size": 14,
         },
+        "colorway": [
+            "#5b7a61",
+            "#7563b0",
+            "#a8741c",
+            "#3f78a6",
+            "#a3424c",
+            "#8a5a8f",
+        ],
         "margin": {"b": 80, "t": 80},
         "xaxis": {
-            "title": {"font": {"color": "rgba(255, 255, 255, 0.5)"}},
-            "gridcolor": "rgba(0, 0, 0, 0.25)",
-            "zerolinecolor": "rgba(0, 0, 0, 0.5)",
+            "title": {"font": {"color": "#858a85"}},
+            "gridcolor": "rgba(128, 128, 128, 0.25)",
+            "zerolinecolor": "rgba(128, 128, 128, 0.5)",
         },
         "yaxis": {
-            "title": {"font": {"color": "rgba(255, 255, 255, 0.5)"}},
-            "gridcolor": "rgba(0, 0, 0, 0.25)",
-            "zerolinecolor": "rgba(0, 0, 0, 0.5)",
+            "title": {"font": {"color": "#858a85"}},
+            "gridcolor": "rgba(128, 128, 128, 0.25)",
+            "zerolinecolor": "rgba(128, 128, 128, 0.5)",
         },
     }
 
@@ -55,8 +62,8 @@ def rangeselector_date():
     :returns: a dict of settings for the selectors.
     """
     return {
-        "bgcolor": "rgb(35, 149, 86)",
-        "activecolor": "rgb(25, 108, 62)",
+        "bgcolor": "rgba(91, 122, 97, 0.35)",
+        "activecolor": "rgb(91, 122, 97)",
         "buttons": [
             {"count": 7, "label": "1w", "step": "day", "stepmode": "backward"},
             {"count": 14, "label": "2w", "step": "day", "stepmode": "backward"},
@@ -73,8 +80,8 @@ def rangeselector_time():
     :returns: a dict of settings for the selectors.
     """
     return {
-        "bgcolor": "rgb(35, 149, 86)",
-        "activecolor": "rgb(25, 108, 62)",
+        "bgcolor": "rgba(91, 122, 97, 0.35)",
+        "activecolor": "rgb(91, 122, 97)",
         "buttons": [
             {"count": 12, "label": "12h", "step": "hour", "stepmode": "backward"},
             {"count": 24, "label": "24h", "step": "hour", "stepmode": "backward"},

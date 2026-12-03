@@ -1,0 +1,114 @@
+{% extends "babybuddy/page.html" %}
+{% load i18n widget_tweaks %}
+{% block title %}
+    {% if definition %}
+        {{ definition.name }}
+    {% else %}
+        {% trans "New tracker" %}
+    {% endif %}
+{% endblock %}
+{% block breadcrumbs %}
+    <li class="breadcrumb-item">
+        <a href="{% url 'trackers:list' %}">{% trans "Trackers" %}</a>
+    </li>
+    <li class="breadcrumb-item active" aria-current="page">
+        {% if definition %}
+            {{ definition.name }}
+        {% else %}
+            {% trans "New" %}
+        {% endif %}
+    </li>
+{% endblock %}
+{% block content %}
+    <div class="ly-page pb-5">
+        <h1 class="h3">
+            {% if definition %}
+                {% blocktrans with name=definition.name %}Edit {{ name }}{% endblocktrans %}
+            {% else %}
+                {% trans "New tracker" %}
+            {% endif %}
+        </h1>
+        <form method="post" novalidate>
+            {% csrf_token %}
+            {% for error in form.non_field_errors %}<div class="alert alert-danger">{{ error }}</div>{% endfor %}
+            <div class="ly-surface p-3 mb-4">
+                {% for field in form %}
+                    <div class="row">{% include "babybuddy/form_field.html" %}</div>
+                {% endfor %}
+            </div>
+            <h2 class="h5">{% trans "Fields" %}</h2>
+            <p class="text-body-secondary small">
+                {% blocktrans trimmed %}
+                    Renaming a field keeps its history. Ticking "Stop recording"
+                    hides it from new entries but keeps old values. A field's type
+                    cannot change once saved; add a new field instead.
+                {% endblocktrans %}
+            </p>
+            {{ formset.management_form }}
+            {% for error in formset.non_form_errors %}<div class="alert alert-danger">{{ error }}</div>{% endfor %}
+            {% for fieldform in formset %}
+                <fieldset class="ly-surface p-3 mb-3">
+                    <legend class="fs-6 fw-semibold">{% blocktrans with n=forloop.counter %}Field {{ n }}{% endblocktrans %}</legend>
+                    {{ fieldform.key }}
+                    <div class="row g-2">
+                        <div class="col-md-5">
+                            <label class="form-label"
+                                   for="{{ fieldform.label.id_for_label }}">{{ fieldform.label.label }}</label>
+                            {% render_field fieldform.label class="form-control" %}
+                            {% for e in fieldform.label.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label"
+                                   for="{{ fieldform.type.id_for_label }}">{{ fieldform.type.label }}</label>
+                            {% render_field fieldform.type class="form-select" %}
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label"
+                                   for="{{ fieldform.unit.id_for_label }}">{{ fieldform.unit.label }}</label>
+                            {% render_field fieldform.unit class="form-control" placeholder="ml, min, pages" %}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label"
+                                   for="{{ fieldform.choices.id_for_label }}">{{ fieldform.choices.label }}</label>
+                            {% render_field fieldform.choices class="form-control" %}
+                            <div class="form-text">{{ fieldform.choices.help_text }}</div>
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <label class="form-label"
+                                   for="{{ fieldform.min.id_for_label }}">{{ fieldform.min.label }}</label>
+                            {% render_field fieldform.min class="form-control" %}
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <label class="form-label"
+                                   for="{{ fieldform.max.id_for_label }}">{{ fieldform.max.label }}</label>
+                            {% render_field fieldform.max class="form-control" %}
+                        </div>
+                        <div class="col-12 d-flex flex-wrap gap-4">
+                            <div class="form-check">
+                                {% render_field fieldform.required class="form-check-input" %}
+                                <label class="form-check-label"
+                                       for="{{ fieldform.required.id_for_label }}">{{ fieldform.required.label }}</label>
+                            </div>
+                            <div class="form-check">
+                                {% render_field fieldform.chart class="form-check-input" %}
+                                <label class="form-check-label"
+                                       for="{{ fieldform.chart.id_for_label }}">{{ fieldform.chart.label }}</label>
+                            </div>
+                            {% if fieldform.initial.key or fieldform.key.value %}
+                                <div class="form-check">
+                                    {% render_field fieldform.remove class="form-check-input" %}
+                                    <label class="form-check-label"
+                                           for="{{ fieldform.remove.id_for_label }}">{{ fieldform.remove.label }}</label>
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </fieldset>
+            {% endfor %}
+            <p class="small text-body-secondary">
+                {% trans "Need more fields? Save, then edit again to get three more empty rows." %}
+            </p>
+            <button type="submit" class="btn btn-primary btn-lg">{% trans "Save tracker" %}</button>
+        </form>
+    </div>
+{% endblock %}

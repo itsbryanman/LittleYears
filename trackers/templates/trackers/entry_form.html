@@ -1,0 +1,31 @@
+{% extends "babybuddy/page.html" %}
+{% load i18n %}
+{% block title %}
+    {{ form.definition.name }}
+{% endblock %}
+{% block breadcrumbs %}
+    <li class="breadcrumb-item">
+        <a href="{% url 'trackers:list' %}">{% trans "Trackers" %}</a>
+    </li>
+    <li class="breadcrumb-item">
+        <a href="{% url 'trackers:detail' form.definition.slug %}">{{ form.definition.name }}</a>
+    </li>
+    <li class="breadcrumb-item active" aria-current="page">
+        {% if form.instance %}
+            {% trans "Edit" %}
+        {% else %}
+            {% trans "Log" %}
+        {% endif %}
+    </li>
+{% endblock %}
+{% block content %}
+    <div class="ly-page">
+        <h1 class="h3">{{ form.definition.name }}</h1>
+        {% if form.instance and form.instance.revision != form.definition.current %}
+            <p class="small text-body-secondary">
+                {% trans "This entry was recorded with an earlier version of the tracker and is edited with that version's fields." %}
+            </p>
+        {% endif %}
+        {% include "babybuddy/form.html" %}
+    </div>
+{% endblock %}

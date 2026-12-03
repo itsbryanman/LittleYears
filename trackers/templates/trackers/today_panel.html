@@ -1,0 +1,13 @@
+{% load i18n %}
+<section class="mb-4" aria-labelledby="ly-trackers-title">
+    <h2 class="ly-section-title" id="ly-trackers-title">{{ panel.title }}</h2>
+    <div class="ly-quick">
+        {% for definition in panel.definitions %}
+            <a class="btn ly-quick-btn ly-cat ly-cat-{{ definition.category }}"
+               href="{% url 'trackers:entry-add' definition.slug %}?child={{ panel.child.slug }}">
+                <i class="icon-{{ definition.icon }} ly-cat-icon" aria-hidden="true"></i>
+                <span>{{ definition.name }}</span>
+            </a>
+        {% endfor %}
+    </div>
+</section>

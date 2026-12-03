@@ -1,0 +1,48 @@
+{% extends "babybuddy/page.html" %}
+{% load i18n %}
+{% block title %}
+    {% trans "Trackers" %}
+{% endblock %}
+{% block breadcrumbs %}
+    <li class="breadcrumb-item active" aria-current="page">{% trans "Trackers" %}</li>
+{% endblock %}
+{% block content %}
+    <div class="ly-page">
+        <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+            <h1 class="h3 mb-0 me-auto">{% trans "Trackers" %}</h1>
+            {% if perms.trackers.add_trackerdefinition %}
+                <a class="btn btn-primary" href="{% url 'trackers:add' %}">{% trans "New tracker" %}</a>
+            {% endif %}
+        </div>
+        <p class="text-body-secondary">
+            {% trans "Track anything that matters to your family: baths, reading, potty training, therapy exercises, outdoor time." %}
+        </p>
+        {% if definitions %}
+            <div class="list-group">
+                {% for definition in definitions %}
+                    <div class="list-group-item d-flex flex-wrap align-items-center gap-3 ly-cat ly-cat-{{ definition.category }}">
+                        <i class="icon-{{ definition.icon }} ly-cat-icon fs-4"
+                           aria-hidden="true"></i>
+                        <div class="me-auto">
+                            <a class="fw-semibold"
+                               href="{% url 'trackers:detail' definition.slug %}">{{ definition.name }}</a>
+                            {% if definition.archived %}
+                                <span class="badge text-bg-secondary">{% trans "Archived" %}</span>
+                            {% endif %}
+                            <div class="small text-body-secondary">
+                                {% blocktrans count n=definition.entry_count %}{{ n }} entry{% plural %}{{ n }} entries{% endblocktrans %}
+                                {% if definition.description %}· {{ definition.description }}{% endif %}
+                            </div>
+                        </div>
+                        {% if not definition.archived and perms.trackers.add_trackerentry %}
+                            <a class="btn btn-outline-primary"
+                               href="{% url 'trackers:entry-add' definition.slug %}">{% trans "Log" %}</a>
+                        {% endif %}
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="ly-surface ly-empty">{% trans "No trackers yet." %}</div>
+        {% endif %}
+    </div>
+{% endblock %}

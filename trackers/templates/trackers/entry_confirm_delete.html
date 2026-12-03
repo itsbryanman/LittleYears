@@ -1,0 +1,17 @@
+{% extends "babybuddy/page.html" %}
+{% load i18n %}
+{% block title %}
+    {% trans "Delete entry" %}
+{% endblock %}
+{% block content %}
+    <div class="ly-page">
+        <h1 class="h3">{% trans "Delete this entry?" %}</h1>
+        <p>{{ entry.definition.name }} · {{ entry.child.first_name }} · {{ entry.time|date:"SHORT_DATETIME_FORMAT" }}</p>
+        <form method="post">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-danger">{% trans "Delete" %}</button>
+            <a class="btn btn-link"
+               href="{% url 'trackers:detail' entry.definition.slug %}">{% trans "Cancel" %}</a>
+        </form>
+    </div>
+{% endblock %}

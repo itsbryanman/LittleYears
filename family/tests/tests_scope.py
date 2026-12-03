@@ -299,3 +299,24 @@ class TimerScopeTestCase(ScopeFixtureMixin, TestCase):
         )
         self.assertTrue(models.Timer.objects.filter(pk=timer.pk).exists())
         self.assertFalse(models.Sleep.objects.exists())
+
+
+class RoleBackendTestCase(TestCase):
+    def test_upstream_groups_unchanged_but_members_get_feature_perms(self):
+        caregiver_group = Group.objects.get(name="caregiver")
+        self.assertFalse(
+            caregiver_group.permissions.filter(
+                content_type__app_label="trackers"
+            ).exists()
+        )
+        user = get_user_model().objects.create_user("c", password="pw")
+        user.groups.add(caregiver_group)
+        user = get_user_model().objects.get(pk=user.pk)
+        self.assertTrue(user.has_perm("trackers.add_trackerentry"))
+        self.assertFalse(user.has_perm("trackers.add_trackerdefinition"))
+        user.is_active = False
+        self.assertFalse(user.has_perm("trackers.add_trackerentry"))
+
+    def test_plain_user_gets_nothing(self):
+        user = get_user_model().objects.create_user("p", password="pw")
+        self.assertFalse(user.has_perm("trackers.view_trackerentry"))

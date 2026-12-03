@@ -42,6 +42,7 @@ INSTALLED_APPS = [
     "webhooks.apps.WebhooksConfig",
     "events.apps.EventsConfig",
     "family.apps.FamilyConfig",
+    "trackers.apps.TrackersConfig",
     "axes",
     "django_filters",
     "rest_framework",
@@ -160,6 +161,7 @@ WSGI_APPLICATION = "babybuddy.wsgi.application"
 AUTHENTICATION_BACKENDS = [
     "axes.backends.AxesBackend",
     "django.contrib.auth.backends.ModelBackend",
+    "family.backends.RoleBackend",
 ]
 
 LOGIN_REDIRECT_URL = "babybuddy:root-router"

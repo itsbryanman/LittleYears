@@ -49,7 +49,9 @@ app_patterns = [
     path("settings/", include("dbsettings.urls")),
 ]
 
-urlpatterns = [
+from api import v2 as api_v2  # noqa: E402
+
+urlpatterns = api_v2.urlpatterns() + [
     path("admin/", admin.site.urls),
     path("", include("api.urls", namespace="api")),
     path("", include((app_patterns, "babybuddy"), namespace="babybuddy")),
@@ -58,6 +60,7 @@ urlpatterns = [
     path("", include("dashboard.urls", namespace="dashboard")),
     path("", include("reports.urls", namespace="reports")),
     path("", include("family.urls", namespace="family")),
+    path("", include("trackers.urls", namespace="trackers")),
 ]
 
 # Uploaded media is served through an access-checked view whenever it is

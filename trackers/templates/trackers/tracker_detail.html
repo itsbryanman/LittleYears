@@ -1,0 +1,96 @@
+{% extends "babybuddy/page.html" %}
+{% load i18n static %}
+{% block title %}
+    {{ definition.name }}
+{% endblock %}
+{% block breadcrumbs %}
+    <li class="breadcrumb-item">
+        <a href="{% url 'trackers:list' %}">{% trans "Trackers" %}</a>
+    </li>
+    <li class="breadcrumb-item active" aria-current="page">{{ definition.name }}</li>
+{% endblock %}
+{% block content %}
+    <div class="ly-page">
+        <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+            <h1 class="h3 mb-0 me-auto">
+                <i class="icon-{{ definition.icon }} ly-cat-{{ definition.category }} ly-cat-icon"
+                   aria-hidden="true"></i>
+                {{ definition.name }}
+            </h1>
+            {% if can_log %}
+                <a class="btn btn-primary"
+                   href="{% url 'trackers:entry-add' definition.slug %}{% if child %}?child={{ child.slug }}{% endif %}">{% trans "Log" %}</a>
+            {% endif %}
+            {% if perms.trackers.change_trackerdefinition %}
+                <a class="btn ly-quick-btn"
+                   href="{% url 'trackers:edit' definition.slug %}">{% trans "Edit tracker" %}</a>
+            {% endif %}
+        </div>
+        {% if children|length > 1 %}
+            <nav class="ly-chip-row mb-3" aria-label="{% trans 'Filter by child' %}">
+                <a class="ly-chip"
+                   href="?"
+                   {% if not child %}aria-current="true"{% endif %}>{% trans "All" %}</a>
+                {% for each in children %}
+                    <a class="ly-chip"
+                       href="?child={{ each.slug }}"
+                       {% if child and each.pk == child.pk %}aria-current="true"{% endif %}>{{ each.first_name }}</a>
+                {% endfor %}
+            </nav>
+        {% endif %}
+        {% for chart in chart_html %}
+            <figure class="ly-surface p-2 mb-3">
+                {{ chart.html|safe }}
+                <figcaption class="small text-body-secondary px-2">
+                    {% blocktrans count n=chart.count %}Based on {{ n }} entry.{% plural %}Based on {{ n }} entries.{% endblocktrans %}
+                </figcaption>
+            </figure>
+        {% endfor %}
+        {% if entries %}
+            <ul class="ly-timeline ly-surface">
+                {% for entry in entries %}
+                    <li>
+                        <time class="ly-time"
+                              datetime="{{ entry.time.isoformat }}">{{ entry.time|date:"SHORT_DATE_FORMAT" }}
+                            <br>
+                        {{ entry.time|time:"TIME_FORMAT" }}</time>
+                        <div class="flex-grow-1">
+                            <div class="fw-semibold">{{ entry.child.first_name }}</div>
+                            <dl class="row small mb-0">
+                                {% for label, text in entry.display %}
+                                    <dt class="col-sm-4 fw-normal text-body-secondary">{{ label }}</dt>
+                                    <dd class="col-sm-8 mb-1">
+                                        {{ text|linebreaksbr }}
+                                    </dd>
+                                {% endfor %}
+                            </dl>
+                            {% if entry.attachment and not ly_hide_media %}
+                                <a class="small"
+                                   href="{% url 'trackers:entry-attachment' entry.pk %}">{% trans "Attachment" %}</a>
+                            {% endif %}
+                        </div>
+                        <div class="d-flex flex-column gap-1 align-self-start">
+                            {% if perms.trackers.change_trackerentry %}
+                                <a class="btn btn-sm ly-quick-btn"
+                                   href="{% url 'trackers:entry-update' entry.pk %}">{% trans "Edit" %}</a>
+                            {% endif %}
+                            {% if perms.trackers.delete_trackerentry %}
+                                <a class="btn btn-sm btn-outline-danger"
+                                   href="{% url 'trackers:entry-delete' entry.pk %}">{% trans "Delete" %}</a>
+                            {% endif %}
+                        </div>
+                    </li>
+                {% endfor %}
+            </ul>
+            {% include "babybuddy/paginator.html" %}
+        {% else %}
+            <div class="ly-surface ly-empty">{% trans "No entries yet." %}</div>
+        {% endif %}
+    </div>
+{% endblock %}
+{% block javascript %}
+    {% if chart_html %}
+        <script src="{% static "babybuddy/js/graph.js" %}"></script>
+        {% for chart in chart_html %}{{ chart.js|safe }}{% endfor %}
+    {% endif %}
+{% endblock %}

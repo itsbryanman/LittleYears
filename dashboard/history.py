@@ -34,16 +34,33 @@ CATEGORIES = {
 }
 
 _sources = []
+_dynamic_categories = []
 
 
-def register_source(func, categories=None):
+def register_source(func, categories=None, dynamic_categories=None):
     """
     :param func: ``func(day_start, child, user)`` returning event dicts
     :param categories: dict of model_name -> label this source produces
+    :param dynamic_categories: ``func(user)`` returning [(model_name, label)]
+        for categories that depend on stored data, e.g. custom trackers
     """
     _sources.append(func)
     if categories:
         CATEGORIES.update(categories)
+    if dynamic_categories:
+        _dynamic_categories.append(dynamic_categories)
+
+
+def categories_for(user):
+    items = [
+        (key, label)
+        for key, label in CATEGORIES.items()
+        if key not in ("medication", "temperature")
+        or user.has_perm("core.view_{}".format(key))
+    ]
+    for func in _dynamic_categories:
+        items.extend(func(user))
+    return items
 
 
 def _core_source(day_start, child, user):
@@ -118,7 +135,9 @@ class History(LoginRequiredMixin, TemplateView):
             datetime.datetime.combine(day, datetime.time.min)
         )
 
-        selected = [c for c in request.GET.getlist("category") if c in CATEGORIES]
+        categories = categories_for(user)
+        allowed = {key for key, _label in categories}
+        selected = [c for c in request.GET.getlist("category") if c in allowed]
         caregiver = request.GET.get("caregiver") or ""
 
         events = attach_provenance(collect(day_start, child, user))
@@ -155,12 +174,7 @@ class History(LoginRequiredMixin, TemplateView):
                 "next_day": day + datetime.timedelta(days=1) if day < today else None,
                 "is_today": day == today,
                 "events": events,
-                "categories": [
-                    (key, label)
-                    for key, label in CATEGORIES.items()
-                    if key not in ("medication", "temperature")
-                    or user.has_perm("core.view_{}".format(key))
-                ],
+                "categories": categories,
                 "selected_categories": selected,
                 "caregivers": caregivers,
                 "caregiver": caregiver,

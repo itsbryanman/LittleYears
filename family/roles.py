@@ -56,11 +56,35 @@ grant(
 )
 
 
+def upstream_group_names():
+    return {caregiver_group_name(), read_only_group_name()}
+
+
+def granted_permissions(group_names):
+    """
+    LittleYears permissions that come with membership of Baby Buddy's own
+    groups. These are granted by :class:`family.backends.RoleBackend` rather
+    than stored on the groups, so Baby Buddy's group definitions stay exactly
+    as upstream ships them.
+    """
+    perms = set()
+    for name in upstream_group_names() & set(group_names):
+        perms |= _grants.get(name, set())
+    return perms
+
+
 def sync_groups(sender=None, **kwargs):
-    """Create role groups and add their permissions. Idempotent."""
+    """
+    Create LittleYears' own role groups and add their permissions. Grants
+    for Baby Buddy's groups are left to the authentication backend.
+    Idempotent.
+    """
     from django.contrib.auth.models import Group, Permission
 
+    upstream = upstream_group_names()
     for group_name, perms in _grants.items():
+        if group_name in upstream:
+            continue
         group, _created = Group.objects.get_or_create(name=group_name)
         found = []
         for perm in perms:
