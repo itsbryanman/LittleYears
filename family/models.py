@@ -234,3 +234,60 @@ def audit(action, actor=None, target="", request=None, **detail):
         detail=detail,
         ip_address=ip,
     )
+
+
+THEME_AUTO = "auto"
+THEME_LIGHT = "light"
+THEME_DARK = "dark"
+
+
+class Preferences(models.Model):
+    """LittleYears-specific per-user preferences."""
+
+    user = models.OneToOneField(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="ly_preferences",
+    )
+    theme = models.CharField(
+        max_length=10,
+        choices=[
+            (THEME_AUTO, _("Match device")),
+            (THEME_LIGHT, _("Light")),
+            (THEME_DARK, _("Dark")),
+        ],
+        default=THEME_AUTO,
+        verbose_name=_("Theme"),
+    )
+    last_child = models.ForeignKey(
+        "core.Child",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="+",
+        verbose_name=_("Child shown on Today"),
+    )
+    quick_log = models.JSONField(
+        default=list,
+        blank=True,
+        verbose_name=_("Quick log buttons"),
+        help_text=_("Order of the quick log buttons on the Today screen."),
+    )
+
+    class Meta:
+        default_permissions = ()
+        verbose_name = _("Preferences")
+        verbose_name_plural = _("Preferences")
+
+    def __str__(self):
+        return str(self.user)
+
+    @classmethod
+    def for_user(cls, user):
+        if user is None or not getattr(user, "is_authenticated", False):
+            return None
+        prefs = getattr(user, "_ly_prefs", None)
+        if prefs is None:
+            prefs, _created = cls.objects.get_or_create(user=user)
+            user._ly_prefs = prefs
+        return prefs

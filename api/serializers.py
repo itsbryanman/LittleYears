@@ -196,6 +196,15 @@ class ChildSerializer(serializers.HyperlinkedModelSerializer):
         )
         lookup_field = "slug"
 
+    def to_representation(self, instance):
+        from family.scope import can_view_media
+
+        data = super().to_representation(instance)
+        request = self.context.get("request")
+        if request is not None and not can_view_media(request.user):
+            data["picture"] = None
+        return data
+
 
 class DiaperChangeSerializer(CoreModelSerializer, TaggableSerializer):
     class Meta:

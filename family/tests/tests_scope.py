@@ -208,3 +208,94 @@ class ApiScopeTestCase(ScopeFixtureMixin, TestCase):
         api = APIClient()
         api.force_authenticate(self.admin)
         self.assertEqual(api.get("/api/changes/").json()["count"], 2)
+
+
+class TagCountScopeTestCase(ScopeFixtureMixin, TestCase):
+    def test_tag_counts_only_cover_visible_children(self):
+        from django.contrib.auth.models import Permission
+
+        self.sitter.user_permissions.add(Permission.objects.get(codename="view_tag"))
+        self.alex_change.tags.add("shared")
+        self.bo_change.tags.add("shared")
+        tag = models.Tag.objects.get(name="shared")
+        self.client.force_login(self.sitter)
+        response = self.client.get(reverse("core:tag-list"))
+        listed = {
+            t.name: t.core_tagged_items__count for t in response.context["object_list"]
+        }
+        self.assertEqual(listed["shared"], 1)
+        response = self.client.get(reverse("core:tag-detail", args=[tag.slug]))
+        self.assertEqual(response.context["object"].diaperchange__count, 1)
+
+        self.client.force_login(self.admin)
+        response = self.client.get(reverse("core:tag-list"))
+        listed = {
+            t.name: t.core_tagged_items__count for t in response.context["object_list"]
+        }
+        self.assertEqual(listed["shared"], 2)
+
+
+class MediaFlagTestCase(ScopeFixtureMixin, TestCase):
+    def setUp(self):
+        from django.core.files.uploadedfile import SimpleUploadedFile
+        from PIL import Image
+        import io
+
+        buffer = io.BytesIO()
+        Image.new("RGB", (4, 4), "white").save(buffer, "PNG")
+        self.alex.picture = SimpleUploadedFile("lysecretphoto.png", buffer.getvalue())
+        self.alex.save()
+        self.addCleanup(self.alex.picture.delete, save=False)
+        membership = self.sitter.membership
+        membership.can_view_media = False
+        membership.save()
+
+    def test_api_hides_picture(self):
+        api = APIClient()
+        api.force_authenticate(self.sitter)
+        data = api.get(f"/api/children/{self.alex.slug}/").json()
+        self.assertIsNone(data["picture"])
+        api.force_authenticate(self.admin)
+        data = api.get(f"/api/children/{self.alex.slug}/").json()
+        self.assertTrue(data["picture"])
+
+    def test_pages_hide_picture(self):
+        self.client.force_login(self.sitter)
+        name = "lysecretphoto"
+        for url in (
+            reverse("core:child", args=[self.alex.slug]),
+            reverse("core:child-list"),
+            reverse("core:diaperchange-add"),
+        ):
+            response = self.client.get(url)
+            self.assertEqual(response.status_code, 200)
+            self.assertNotContains(response, name)
+        self.client.force_login(self.admin)
+        response = self.client.get(reverse("core:child-list"))
+        self.assertContains(response, name)
+
+
+class TimerScopeTestCase(ScopeFixtureMixin, TestCase):
+    def test_cannot_read_or_consume_hidden_childs_timer(self):
+        from django.contrib.auth.models import Permission
+
+        self.sitter.user_permissions.add(
+            Permission.objects.get(codename="delete_timer")
+        )
+        timer = models.Timer.objects.create(
+            child=self.bo,
+            user=self.admin,
+            start=timezone.now() - datetime.timedelta(minutes=30),
+        )
+        self.client.force_login(self.sitter)
+        url = reverse("core:sleep-add") + "?timer={}".format(timer.pk)
+        response = self.client.get(url)
+        self.assertEqual(response.status_code, 200)
+        self.assertNotIn("timer", response.context["form"].fields)
+        start = timezone.localtime(timer.start).strftime("%Y-%m-%d %H:%M:%S")
+        end = timezone.localtime().strftime("%Y-%m-%d %H:%M:%S")
+        response = self.client.post(
+            url, {"child": self.alex.pk, "start": start, "end": end}
+        )
+        self.assertTrue(models.Timer.objects.filter(pk=timer.pk).exists())
+        self.assertFalse(models.Sleep.objects.exists())

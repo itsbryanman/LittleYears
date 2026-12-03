@@ -14,7 +14,7 @@ def timer_nav(context):
     :param context: Django's context data.
     :returns: a dictionary with timers data.
     """
-    from family.scope import scope_queryset, visible_children
+    from family.scope import can_view_media, scope_queryset, visible_children
 
     request = context["request"] or None
     user = getattr(request, "user", None)
@@ -23,6 +23,7 @@ def timer_nav(context):
     perms = context["perms"] or None
     # The 'next' parameter is currently not used.
     return {
+        "ly_hide_media": user is not None and not can_view_media(user),
         "timers": timers,
         "children": children,
         "perms": perms,
@@ -32,12 +33,17 @@ def timer_nav(context):
 
 @register.inclusion_tag("core/quick_timer_nav.html", takes_context=True)
 def quick_timer_nav(context):
-    from family.scope import visible_children
+    from family.scope import can_view_media, visible_children
 
     request = context.get("request")
-    children = visible_children(getattr(request, "user", None))
+    user = getattr(request, "user", None)
+    children = visible_children(user)
     perms = context["perms"] or None
-    return {"children": children, "perms": perms}
+    return {
+        "children": children,
+        "perms": perms,
+        "ly_hide_media": user is not None and not can_view_media(user),
+    }
 
 
 @register.simple_tag(takes_context=True)

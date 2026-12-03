@@ -15,14 +15,24 @@ from core.models import Timer
 from core.widgets import TagsEditor, ChildRadioSelect, PillRadioSelect
 
 
-def set_initial_values(kwargs, form_type):
+def set_initial_values(kwargs, form_type, user=None):
     """
     Sets initial value for add forms based on provided kwargs.
 
     :param kwargs: Keyword arguments.
     :param form_type: Class of the type of form being initialized.
+    :param user: The user the form is for. Children and timers outside the
+        user's household scope are ignored.
     :return: Keyword arguments with updated "initial" values.
     """
+    from family.scope import scope_queryset, visible_children
+
+    children = visible_children(user) if user is not None else models.Child.objects
+    timers = (
+        scope_queryset(models.Timer.objects.all(), user)
+        if user is not None
+        else models.Timer.objects
+    )
 
     # Never update initial values for existing instance (e.g. edit operation).
     if kwargs.get("instance", None):
@@ -39,17 +49,17 @@ def set_initial_values(kwargs, form_type):
     if child_slug:
         kwargs["initial"].update(
             {
-                "child": models.Child.objects.filter(slug=child_slug).first(),
+                "child": children.filter(slug=child_slug).first(),
             }
         )
-    elif models.Child.count() == 1:
-        kwargs["initial"].update({"child": models.Child.objects.first()})
+    elif children.count() == 1:
+        kwargs["initial"].update({"child": children.first()})
 
     # Set start and end time based on Timer from `timer` kwarg.
     timer_id = kwargs.get("timer", None)
     if timer_id:
         try:
-            timer = models.Timer.objects.get(id=timer_id)
+            timer = timers.get(id=timer_id)
             kwargs["initial"].update(
                 {"timer": timer, "start": timer.start, "end": timezone.now()}
             )
@@ -98,10 +108,18 @@ class CoreModelForm(forms.ModelForm):
         self.user = kwargs.pop("user", getattr(self, "user", None))
         # Set `timer_id` so the Timer can be consumed only after a successful save.
         self.timer_id = kwargs.get("timer", None)
-        kwargs = set_initial_values(kwargs, type(self))
+        kwargs = set_initial_values(kwargs, type(self), self.user)
         super(CoreModelForm, self).__init__(*args, **kwargs)
         self.limit_children()
         self.add_timer_field()
+
+    def _timers(self):
+        """Timers this form may read or consume: those the user can see."""
+        from family.scope import scope_queryset
+
+        if self.user is None:
+            return models.Timer.objects.all()
+        return scope_queryset(models.Timer.objects.all(), self.user)
 
     def limit_children(self):
         """Offer only the children the user may see."""
@@ -110,9 +128,13 @@ class CoreModelForm(forms.ModelForm):
             return
         from family.scope import visible_children
 
+        from family.scope import can_view_media
+
         field.queryset = field.queryset.filter(
             pk__in=visible_children(self.user).values("pk")
         )
+        if hasattr(field.widget, "show_pictures"):
+            field.widget.show_pictures = can_view_media(self.user)
 
     def add_timer_field(self):
         """
@@ -127,7 +149,7 @@ class CoreModelForm(forms.ModelForm):
             return
 
         try:
-            timer = models.Timer.objects.filter(id=self.timer_id).first()
+            timer = self._timers().filter(id=self.timer_id).first()
         except (ValueError, TypeError, OverflowError):
             return
 
@@ -176,7 +198,7 @@ class CoreModelForm(forms.ModelForm):
         cleaned_data = super().clean()
         if self.timer_id is not None:
             try:
-                timer = models.Timer.objects.get(pk=self.timer_id)
+                timer = self._timers().get(pk=self.timer_id)
             except (Timer.DoesNotExist, ValueError, TypeError, OverflowError):
                 raise forms.ValidationError(_("This timer does not exist."))
             if self.user is None or not timer.can_be_consumed_by(self.user):
@@ -193,9 +215,7 @@ class CoreModelForm(forms.ModelForm):
             if self.timer_id is not None:
                 # Lock until the entry and its tags have been saved successfully.
                 timer = (
-                    models.Timer.objects.select_for_update()
-                    .filter(pk=self.timer_id)
-                    .first()
+                    self._timers().select_for_update().filter(pk=self.timer_id).first()
                 )
                 if timer is None:
                     raise forms.ValidationError(_("This timer no longer exists."))

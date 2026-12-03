@@ -89,6 +89,8 @@ class ChildRadioSelect(RadioSelect):
     template_name = "core/child_radio.html"
     option_template_name = "core/child_radio_option.html"
     attrs = {"class": "btn-check d-none"}
+    #: Set to False for users who may not see child pictures.
+    show_pictures = True
 
     def build_attrs(self, base_attrs, extra_attrs=None):
         attrs = super().build_attrs(base_attrs, extra_attrs)
@@ -102,7 +104,7 @@ class ChildRadioSelect(RadioSelect):
             name, value, label, selected, index, subindex, attrs
         )
         if value != "":
-            option["picture"] = value.instance.picture
+            option["picture"] = value.instance.picture if self.show_pictures else None
         return option
 
 
@@ -112,6 +114,8 @@ class PillRadioSelect(RadioSelect):
     option_template_name = "core/pill_radio_option.html"
 
     attrs = {"class": "btn-check d-none"}
+    #: Set to False for users who may not see child pictures.
+    show_pictures = True
 
     def build_attrs(self, base_attrs, extra_attrs=None):
         attrs = super().build_attrs(base_attrs, extra_attrs)

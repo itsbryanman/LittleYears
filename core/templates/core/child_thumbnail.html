@@ -1,5 +1,5 @@
 {% load imagekit static %}
-{% if child.picture %}
+{% if child.picture and not ly_hide_media %}
     {% thumbnail '40x40' child.picture as thumb %}
         <img src="{{ thumb.url }}" class="img-fluid rounded-circle" />
     {% else %}
